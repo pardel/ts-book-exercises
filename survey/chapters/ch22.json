@@ -1,0 +1,62 @@
+{
+  "n": 22,
+  "part": 3,
+  "title": "Customs at the border",
+  "page": "part3/ch22-customs",
+  "learn": "unknown at the borders of a program, narrowing by hand, type guards and assertion functions, satisfies, schemas with Zod, and the ways to lie to the compiler",
+  "review": "A type guard that checks less than it promises",
+  "exercises": [
+    {
+      "id": "22.1",
+      "title": "Readings at the border",
+      "dir": "exercises/ch22/e01-assert-reading",
+      "edit": ["src/readings.ts", "src/main.ts"],
+      "check": "checks/ch22/e01-assert-reading.test.ts",
+      "run": "src/main.ts",
+      "hints": [
+        "The return type of an assertion function is asserts value is Reading, where void is now. The body returns nothing: it throws when the value is not a Reading, and reaching the end is the assertion.",
+        "First settle that value is an object and not null, and throw if it is not. After that, const { station, elevation, unit } = value as Record<string, unknown> gives three unknown values to test one at a time.",
+        "For each property, one if that throws: if (typeof elevation !== 'number' || !Number.isFinite(elevation)) throw new TypeError(`reading.elevation should be a number, and it is ${JSON.stringify(elevation)}`). The unit test is unit !== 'm' && unit !== 'ft'."
+      ]
+    },
+    {
+      "id": "22.2",
+      "title": "The import schema",
+      "dir": "exercises/ch22/e02-import-schema",
+      "edit": ["src/import.ts", "data/northern-sounds.json", "src/main.ts"],
+      "check": "checks/ch22/e02-import-schema.test.ts",
+      "run": "src/main.ts",
+      "hints": [
+        "The schema is z.object({ … }) with one entry for each property: z.string(), z.number(), z.enum([...]) for the kinds, and z.string().optional() for surveyed.",
+        "JSON.parse throws on text that is not JSON, so it goes inside try and catch. Then check Array.isArray, and call LandmarkSchema.safeParse on each record in turn: it returns a result and never throws.",
+        "When result.success is true, push result.data. Otherwise, for each issue of result.error.issues, push `Record ${index + 1}: ${issue.path.join('.')}: ${issue.message}`."
+      ]
+    },
+    {
+      "id": "22.3",
+      "title": "No more casts",
+      "dir": "exercises/ch22/e03-no-more-casts",
+      "edit": ["src/stations.ts", "src/main.ts"],
+      "check": "checks/ch22/e03-no-more-casts.test.ts",
+      "run": "src/main.ts",
+      "hints": [
+        "Take each function in turn and ask what the cast claims. Then write the test that would make the claim true, and throw when the test fails. Give JSON.parse's result the type unknown, so that the compiler asks for the test.",
+        "A guard isStation(value: unknown): value is Station and data.every(isStation) narrow an array to Station[]. find returns Station | undefined: an if on undefined that throws does the work of the exclamation mark, honestly.",
+        "For the port: const text = env.GAUGE_PORT, throw if it is undefined, then const port = Number(text), and throw unless Number.isInteger(port) && port >= 1 && port <= 65535. Put GAUGE_PORT in both messages."
+      ]
+    },
+    {
+      "id": "22.4",
+      "title": "Seal: the short guard",
+      "dir": "exercises/ch22/e04-seal-short-guard",
+      "edit": ["src/landmarks.ts", "src/main.ts"],
+      "check": "checks/ch22/e04-seal-short-guard.test.ts",
+      "run": "src/main.ts",
+      "hints": [
+        "Run it: npm run field 22.4. Three landmarks came through, and one of them is not a Landmark. Compare what isLandmark tests with what the interface lists.",
+        "The guard tests that the value is an object with a name. Its return type promises a name that is a string, a kind that is one of five, and an elevation that is a number. The compiler believes the return type and does not read the body.",
+        "After 'name' in value, add typeof value.name === 'string', then the same pair for elevation with 'number', and for kind a test against the five strings: 'kind' in value && kinds.includes(value.kind), with const kinds: readonly unknown[] = ['peak', 'pass', 'lake', 'coast', 'settlement']."
+      ]
+    }
+  ]
+}

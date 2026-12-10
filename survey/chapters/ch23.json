@@ -1,0 +1,60 @@
+{
+  "n": 23,
+  "part": 4,
+  "title": "The full survey",
+  "page": "part4/ch23-full-survey",
+  "learn": "What strict switches on, flag by flag, the stricter flags beyond it (noUncheckedIndexedAccess, exactOptionalPropertyTypes), and migrating a codebase in stages",
+  "review": "A non-null assertion that turns a compile error into a crash",
+  "exercises": [
+    {
+      "id": "23.1",
+      "title": "The unchecked index",
+      "dir": "exercises/ch23/e01-unchecked-index",
+      "edit": ["tsconfig.json", "src/summary.ts"],
+      "check": "checks/ch23/e01-unchecked-index.test.ts",
+      "hints": [
+        "\"noUncheckedIndexedAccess\": true goes in compilerOptions. Then every list[0], record[key] and word[0] is `T | undefined`, and tsc reports each place that uses one as if it were always there.",
+        "Each function needs a different answer. highest: let the undefined out, by changing the return type to Landmark | undefined. elevationOf: read the value into a const, and throw a RangeError if it is undefined. steepest: a for...of loop never produces a missing element. initials: word[0] is undefined for an empty word.",
+        "elevationOf: const height = heights[id]; if (height === undefined) throw new RangeError(`No elevation is recorded for \"${id}\"`); return height. steepest: let most = 0; for (const leg of legs) if (leg > most) most = leg. initials: word[0]?.toUpperCase() ?? ''. Compare with undefined rather than testing truthiness: an elevation of 0 is recorded."
+      ]
+    },
+    {
+      "id": "23.2",
+      "title": "Missing is not undefined",
+      "dir": "exercises/ch23/e02-missing-or-undefined",
+      "edit": ["src/landmarks.ts"],
+      "check": "checks/ch23/e02-missing-or-undefined.test.ts",
+      "hints": [
+        "Under exactOptionalPropertyTypes, `elevation?: number` means the property is a number or is not there. tsc's message suggests adding undefined to the type; here that would give up the rule the Guild wants. Build the objects without the property instead.",
+        "fromLedger: start with { id: row.id, name: row.name } typed as Landmark, and assign elevation only when the row has one. unmeasured: a copy without one property is what destructuring with a rest element gives you.",
+        "fromLedger: const landmark: Landmark = { id: row.id, name: row.name }; if (row.elevation !== undefined) landmark.elevation = row.elevation; return landmark. unmeasured: const { elevation: _struckOut, ...rest } = landmark; return rest."
+      ]
+    },
+    {
+      "id": "23.3",
+      "title": "A migration in stages",
+      "dir": "exercises/ch23/e03-staged-migration",
+      "edit": ["tsconfig.json", "src/units.js", "src/archive.ts", "src/main.ts"],
+      "check": "checks/ch23/e03-staged-migration.test.ts",
+      "run": "src/main.ts",
+      "remove": ["src/units.js"],
+      "hints": [
+        "Follow the four stages in tsconfig.json in order, and run npx tsc -p exercises/ch23/e03-staged-migration after each one. Stage 1 is a rename and four annotations: feetToMetres(feet: number): number, and the same for chainsToKm. The imports in archive.ts and main.ts then name './units.ts'.",
+        "Stage 2: export type Sketch = { id: string; name: string; heightFeet: number | null }, then sketches: Sketch[], findSketch(id: string), elevation(id: string), line(sketch: Sketch) and baseline(chains: number). Stage 3 reports one line of elevation twice: sketch may be undefined, and sketch.heightFeet may be null.",
+        "elevation(id: string): number | undefined, with: if (sketch === undefined || sketch.heightFeet === null) return undefined, before the arithmetic. In line: const metres = elevation(sketch.id); if (metres === undefined) return `${sketch.name}: no height recorded`. Then tsconfig.json: \"strict\": true, \"noUncheckedIndexedAccess\": true and \"exactOptionalPropertyTypes\": true, without noImplicitAny and strictNullChecks, which strict includes."
+      ]
+    },
+    {
+      "id": "23.4",
+      "title": "Seal: the silenced index",
+      "dir": "exercises/ch23/e04-seal-silenced-index",
+      "edit": ["src/soundings.ts"],
+      "check": "checks/ch23/e04-seal-silenced-index.test.ts",
+      "hints": [
+        "Call reportLine with a station that has no soundings. What is here[0] then, and what did the ! tell tsc about it?",
+        "The ! is erased with the rest of the types: it checks nothing when the code runs. Take it away and tsc asks the question again: here[0] is Sounding | undefined. Answer it with an if.",
+        "const deepest = here[0]; if (deepest === undefined) return `${station}: no soundings`; return `${station}: ${deepest.depth} m (deepest of ${here.length})`."
+      ]
+    }
+  ]
+}

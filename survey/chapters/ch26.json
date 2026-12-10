@@ -1,0 +1,61 @@
+{
+  "n": 26,
+  "part": 4,
+  "title": "Publishing the atlas",
+  "page": "part4/ch26-publishing",
+  "learn": "Emitting JavaScript and declaration files, rootDir and outDir, a build config, the exports map, checking a package as its consumers will, and project references",
+  "review": "An exports map that points at TypeScript source the package does not ship",
+  "exercises": [
+    {
+      "id": "26.1",
+      "title": "The build config",
+      "dir": "exercises/ch26/e01-build-config",
+      "edit": ["tsconfig.build.json"],
+      "check": "checks/ch26/e01-build-config.test.ts",
+      "hints": [
+        "The config extends tsconfig.json, so it inherits \"noEmit\": true. Switch that off first, send the output to dist with outDir, and run the build: tsc tells you what else it wants.",
+        "rootDir: \"src\" turns src/index.ts into dist/index.js rather than dist/src/index.js. declaration, declarationMap and sourceMap add the .d.ts files and the two kinds of map. rewriteRelativeImportExtensions turns './geo.ts' into './geo.js' in the JavaScript, and is what lets .ts imports be emitted at all.",
+        "In compilerOptions: \"noEmit\": false, \"rootDir\": \"src\", \"outDir\": \"dist\", \"declaration\": true, \"declarationMap\": true, \"sourceMap\": true, \"rewriteRelativeImportExtensions\": true. Beside compilerOptions: \"exclude\": [\"src/**/*.test.ts\"]."
+      ]
+    },
+    {
+      "id": "26.2",
+      "title": "The exports map",
+      "dir": "exercises/ch26/e02-exports-map",
+      "edit": ["package.json", "src/index.ts"],
+      "brief": "src/index.ts",
+      "check": "checks/ch26/e02-exports-map.test.ts",
+      "hints": [
+        "Two fields are missing from package.json. \"files\" lists what npm publishes: the dist folder. \"exports\" lists what may be imported: \".\" for the package's own name and \"./units\" for the subpath.",
+        "Each entry of \"exports\" is an object of conditions, tried in the order written: \"types\" for tsc, pointing at a .d.ts file in dist, and then \"default\" for everything that runs the code, pointing at the .js file beside it. Use \"default\" rather than \"import\", so that require finds it too.",
+        "\"files\": [\"dist\"], and \"exports\": { \".\": { \"types\": \"./dist/index.d.ts\", \"default\": \"./dist/index.js\" }, \"./units\": { \"types\": \"./dist/units.d.ts\", \"default\": \"./dist/units.js\" } }. Paths in exports start with ./ and nothing else in dist is listed, so nothing else can be imported."
+      ]
+    },
+    {
+      "id": "26.3",
+      "title": "Two projects, one build",
+      "dir": "exercises/ch26/e03-two-projects",
+      "edit": ["tsconfig.json", "src/atlas/tsconfig.json", "tsconfig.base.json"],
+      "check": "checks/ch26/e03-two-projects.test.ts",
+      "run": "src/atlas/main.ts",
+      "hints": [
+        "Three small edits in three files: the comment in tsconfig.json lists them. Run npx tsc -b exercises/ch26/e03-two-projects after each one. If tsc asks for rootDir to be set, do not set it: atlas is compiling the units source itself, because it does not reference the units project yet.",
+        "\"composite\": true goes in tsconfig.base.json, which both projects extend. \"references\" is a list of objects with a path, beside compilerOptions, and each path is a folder with a tsconfig.json in it, relative to the config that names it.",
+        "tsconfig.base.json: add \"composite\": true to compilerOptions. src/atlas/tsconfig.json: add \"references\": [{ \"path\": \"../units\" }]. The root tsconfig.json: \"references\": [{ \"path\": \"./src/units\" }, { \"path\": \"./src/atlas\" }]."
+      ]
+    },
+    {
+      "id": "26.4",
+      "title": "Seal: the package that worked at home",
+      "dir": "exercises/ch26/e04-seal-source-exports",
+      "edit": ["package.json", "src/index.ts"],
+      "brief": "src/index.ts",
+      "check": "checks/ch26/e04-seal-source-exports.test.ts",
+      "hints": [
+        "Compare two lists: what \"files\" says the package ships, and where \"exports\" sends an import of '@guild/soundings'. Run npm run build && npm pack --dry-run in the exercise folder to see the first list.",
+        "The package ships dist, and exports points into src. Shipping src as well would not help: Node refuses to strip types from files under node_modules. A published package exports the JavaScript that the build wrote.",
+        "Replace the \".\" entry with conditions that point into dist: \".\": { \"types\": \"./dist/index.d.ts\", \"default\": \"./dist/index.js\" }. Leave \"files\" as [\"dist\"]."
+      ]
+    }
+  ]
+}

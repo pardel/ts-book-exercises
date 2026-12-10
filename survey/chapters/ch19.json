@@ -1,0 +1,71 @@
+{
+  "n": 19,
+  "part": 3,
+  "title": "Conditional terrain",
+  "page": "part3/ch19-conditional-terrain",
+  "learn": "Conditional types, infer, distribution over unions and how to switch it off, never as the empty union, recursive types and their limits",
+  "review": "A conditional type that distributes over a union when it should not",
+  "exercises": [
+    {
+      "id": "19.1",
+      "title": "What is inside",
+      "dir": "exercises/ch19/e01-what-is-inside",
+      "edit": ["inside.ts"],
+      "check": "checks/ch19/e01-what-is-inside.test.ts",
+      "hints": [
+        "A conditional type is a question: T extends Pattern ? Yes : No. Put infer E where the pattern has the part you want, and E is yours to use in the Yes branch.",
+        "type ElementOf<T> = T extends readonly (infer E)[] ? E : never, and type Resolved<T> = T extends Promise<infer V> ? V : T. A readonly array pattern matches ordinary arrays and tuples too.",
+        "typeof fetchSoundings is the function's type, ReturnType of that is a promise, Resolved of that is a list, and ElementOf of that is one record: type Sounding = ElementOf<Resolved<ReturnType<typeof fetchSoundings>>>. Fjord is ElementOf<typeof FJORDS>. Import both with import type. deepest is a loop that starts with nothing found and keeps a sounding whenever its depth is greater than that of the one it has."
+      ]
+    },
+    {
+      "id": "19.2",
+      "title": "Terrain of a kind",
+      "dir": "exercises/ch19/e02-terrain-of-a-kind",
+      "edit": ["kinds.ts"],
+      "check": "checks/ch19/e02-terrain-of-a-kind.test.ts",
+      "hints": [
+        "A conditional type whose question is about a bare type parameter is asked of each member of a union separately. So ask each member: is your kind K? Keep it if so, and answer never if not.",
+        "type OfKind<T, K> = T extends { kind: K } ? T : never, and type TerrainOf<K extends Terrain['kind']> = Extract<Terrain, { kind: K }>. Terrain['kind'] is the union of the four kinds.",
+        "function only<K extends Terrain['kind']>(items: Terrain[], kind: K): TerrainOf<K>[] with the filter's result followed by as TerrainOf<K>[]. In highestPeak, loop over only(items, 'peak'), which is a Peak[], and keep the one with the greatest elevation."
+      ]
+    },
+    {
+      "id": "19.3",
+      "title": "Read-only, all the way down",
+      "dir": "exercises/ch19/e03-deep-readonly",
+      "edit": ["freeze.ts"],
+      "check": "checks/ch19/e03-deep-readonly.test.ts",
+      "hints": [
+        "A type alias may use itself. DeepReadonly<T> is a mapped type with readonly, as in Chapter 18, whose properties are DeepReadonly<T[K]> instead of T[K]. A conditional type decides when to stop.",
+        "Three cases: T extends (...args: never[]) => unknown ? T : T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T. The function case comes first, because a function is an object too. Arrays need no case of their own: a mapped type over an array type gives an array type.",
+        "In deepFreeze: if (typeof value === 'object' && value !== null), call deepFreeze on each of Object.values(value), then Object.freeze(value). After the if, return value as DeepReadonly<T>."
+      ]
+    },
+    {
+      "id": "19.4",
+      "title": "Uncharted: paths",
+      "optional": true,
+      "dir": "exercises/ch19/e04-uncharted-paths",
+      "edit": ["paths.ts", "main.ts"],
+      "check": "checks/ch19/e04-uncharted-paths.test.ts",
+      "hints": [
+        "Start without recursion. { [K in keyof T & string]: K }[keyof T & string] is a mapped type indexed by all of its own keys, which gives the union of T's top-level keys. Each property of that mapped type can hold a bigger union: every path that starts with K.",
+        "For each key there are three cases, asked in this order. T[K] extends readonly unknown[]: only K. T[K] extends object: K, and also `${K}.${Paths<T[K]>}`. Anything else: only K.",
+        "type Paths<T> = { [K in keyof T & string]: T[K] extends readonly unknown[] ? K : T[K] extends object ? K | `${K}.${Paths<T[K]>}` : K }[keyof T & string]. Then tsc reports the path in main.ts that ends in eror: it should be error."
+      ]
+    },
+    {
+      "id": "19.5",
+      "title": "Seal: the signal",
+      "dir": "exercises/ch19/e05-seal-signal",
+      "edit": ["signal.ts", "main.ts"],
+      "check": "checks/ch19/e05-seal-signal.test.ts",
+      "hints": [
+        "Work out Listener<Peak | Lake> by hand. The question T extends undefined is asked of Peak and of Lake separately, and the two answers are joined with |. What does a union of two function types accept?",
+        "To ask about T as a whole, wrap both sides of the question in a one-item tuple, so that T is no longer a bare type parameter: [T] extends [undefined] ? … : ….",
+        "type Listener<T> = [T] extends [undefined] ? () => void : (payload: T) => void. In main.ts, take the parameter as (item) and narrow on item.kind: a peak prints its elevation as before, and a lake prints `${item.name}: ${item.area} km²`."
+      ]
+    }
+  ]
+}

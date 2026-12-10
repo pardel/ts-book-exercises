@@ -1,0 +1,5 @@
+[
+  { "id": "corrin", "name": "Mount Corrin", "elevation": 9560, "unit": "ft" },
+  { "id": "harrow", "name": "Harrow Pike", "elevation": 8041, "unit": "ft" },
+  { "id": "sedge", "name": "Lake Sedge", "elevation": 1024, "unit": "ft" }
+]

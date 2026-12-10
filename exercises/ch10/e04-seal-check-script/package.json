@@ -1,0 +1,9 @@
+{
+  "name": "eastern-party-routes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "check": "node src/main.ts"
+  }
+}

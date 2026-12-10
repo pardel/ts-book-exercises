@@ -1,0 +1,70 @@
+{
+  "n": 11,
+  "part": 2,
+  "title": "Contour lines",
+  "page": "part2/ch11-contour-lines",
+  "learn": "Primitive and literal types, widening and as const, arrays and tuples, any, unknown, never and void, type aliases",
+  "review": "A JSON.parse result annotated as number[] and never checked",
+  "exercises": [
+    {
+      "id": "11.1",
+      "title": "Grid positions",
+      "dir": "exercises/ch11/e01-grid-position",
+      "edit": ["grid.ts", "main.ts"],
+      "check": "checks/ch11/e01-grid-position.test.ts",
+      "hints": [
+        "A tuple type lists its elements in square brackets, and each can have a label: [east: number, north: number]. Put readonly in front and it cannot be changed. A question mark after a label makes that element optional.",
+        "export type GridPosition = readonly [east: number, north: number] and export type Fix = readonly [east: number, north: number, elevation?: number]. A Fix is not a GridPosition, because it may have three elements, so describeFix has to build the pair it passes to gridRef: gridRef([fix[0], fix[1]]).",
+        "In describeFix, const [east, north, elevation] = fix gives elevation the type number | undefined. Compare it with undefined (not with a truthiness test, which would treat sea level as missing). In main.ts, annotate the two constants: const quay: GridPosition = [12, 48.5], and import the type with import { …, type GridPosition } from './grid.ts'."
+      ]
+    },
+    {
+      "id": "11.2",
+      "title": "The kinds of landmark",
+      "dir": "exercises/ch11/e02-kinds",
+      "edit": ["kinds.ts"],
+      "check": "checks/ch11/e02-kinds.test.ts",
+      "hints": [
+        "as const goes after a literal: [...] as const. It keeps every element's literal type, fixes the length and makes the array readonly.",
+        "typeof kinds, in a type, is the type of the constant: readonly ['peak', 'pass', …]. Indexing that type with [number] gives the type of its elements, which is the union of the seven names: export type Kind = (typeof kinds)[number].",
+        "corrin.kind is string because the properties of an object literal widen: they could be reassigned. Add as const after the closing brace of corrin, and its kind is the literal type 'peak', which is a Kind."
+      ]
+    },
+    {
+      "id": "11.3",
+      "title": "Leave the legs alone",
+      "dir": "exercises/ch11/e03-leave-the-legs",
+      "edit": ["routes.ts"],
+      "check": "checks/ch11/e03-leave-the-legs.test.ts",
+      "hints": [
+        "export type Legs = readonly number[]. A readonly array has no push, sort or reverse, and its elements cannot be assigned, so tsc reports every line that would change it.",
+        "sort sorts in place and returns the same array. legs.toSorted((a, b) => b - a) returns a sorted copy and leaves legs alone, and toSorted exists on readonly arrays. The longest leg is its first element.",
+        "thereAndBack can build its result in one expression: return [...legs, ...legs.toReversed()]. That is a new number[], so its return type stays number[] and the caller may change it."
+      ]
+    },
+    {
+      "id": "11.4",
+      "title": "Unsurveyed values",
+      "dir": "exercises/ch11/e04-unsurveyed",
+      "edit": ["old-survey.ts"],
+      "check": "checks/ch11/e04-unsurveyed.test.ts",
+      "hints": [
+        "With value: unknown, tsc rejects value.endsWith until you have proved what value is. Inside if (typeof value === 'string') { … } it is a string, and inside if (typeof value === 'number') it is a number.",
+        "refuse(value: unknown): never, with a body that throws: throw new TypeError(`Not a height: ${JSON.stringify(value)}`). Because it returns never, return refuse(value) is accepted in a function that returns number.",
+        "For text: work out whether it ends in ' ft', take the figure (value.slice(0, -3) for feet, or the whole text), and convert it with Number(). Refuse it if figure.trim() === '' or Number.isNaN(amount). Otherwise return Math.round(amount / FEET_PER_METRE) for feet, or the amount. A number is returned unless Number.isNaN(value). The last line of the function is return refuse(value)."
+      ]
+    },
+    {
+      "id": "11.5",
+      "title": "Seal: the ledger page",
+      "dir": "exercises/ch11/e05-seal-ledger-page",
+      "edit": ["ledger.ts"],
+      "check": "checks/ch11/e05-seal-ledger-page.test.ts",
+      "hints": [
+        "JSON.parse returns any, and any can be assigned to number[] without a check. Which line makes a claim about the data that nothing has tested?",
+        "const data: unknown = JSON.parse(page). Now tsc will not let you return it as number[] until you have checked it: first that it is an array, with Array.isArray(data), then each item, with typeof item === 'number'. Throw a TypeError when either check fails.",
+        "After if (!Array.isArray(data)) throw new TypeError('…'), write const items: unknown[] = data, start an empty const heights: number[] = [], and loop: for (const item of items) { if (typeof item !== 'number') throw new TypeError('…'); heights.push(item) }. Return heights."
+      ]
+    }
+  ]
+}

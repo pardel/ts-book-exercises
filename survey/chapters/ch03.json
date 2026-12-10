@@ -1,0 +1,70 @@
+{
+  "n": 3,
+  "part": 1,
+  "title": "Landmarks",
+  "page": "part1/ch03-landmarks",
+  "learn": "Objects and arrays, destructuring, spread and rest, entries, references and copies, JSON",
+  "review": "A copied record that changes the original when it is edited",
+  "exercises": [
+    {
+      "id": "3.1",
+      "title": "An index of the archive",
+      "dir": "exercises/ch03/e01-index-by-id",
+      "edit": ["index.js"],
+      "check": "checks/ch03/e01-index-by-id.test.ts",
+      "hints": [
+        "Object.fromEntries builds an object from an array of [key, value] pairs, and Object.entries turns an object into such an array. Both functions are about making the right pairs.",
+        "For indexById, the pair for a landmark is [landmark.id, landmark], and map makes one for each: landmarks.map((landmark) => [landmark.id, landmark]). For inFeet, start from Object.entries(heights) and map each [id, metres] pair to [id, Math.round(metres * 3.28084)].",
+        "indexById: return Object.fromEntries(landmarks.map((landmark) => [landmark.id, landmark])). inFeet: return Object.fromEntries(Object.entries(heights).map(([id, metres]) => [id, Math.round(metres * 3.28084)]))."
+      ]
+    },
+    {
+      "id": "3.2",
+      "title": "A survey update",
+      "dir": "exercises/ch03/e02-survey-update",
+      "edit": ["update.js"],
+      "check": "checks/ch03/e02-survey-update.test.ts",
+      "hints": [
+        "Two new things are needed, and nothing old may change: a new array, and a new object for the one landmark that is updated. The other landmarks can go into the new array as they are.",
+        "{ ...landmark, ...changes } is a new object with the landmark's properties and then the changes, which win where both have the same property. map gives you a new array: its function returns what goes into each position.",
+        "return archive.map((landmark) => { if (landmark.id === id) { return { ...landmark, ...changes } } return landmark })"
+      ]
+    },
+    {
+      "id": "3.3",
+      "title": "Index cards",
+      "dir": "exercises/ch03/e03-index-cards",
+      "edit": ["card.js"],
+      "check": "checks/ch03/e03-index-cards.test.ts",
+      "hints": [
+        "Take the record apart with destructuring, in as many steps as you like: const { names, kind, position } = landmark is a start. Then const [name, ...aliases] = names gives the first name and an array of the rest.",
+        "A default covers the missing kind: const { kind = 'unsurveyed' } = landmark. A nested pattern reaches inside position: const { position: { east, north } } = landmark. Once you have variables called name, aliases, kind, east and north, the card is { name, aliases, kind, east, north }.",
+        "const { names: [name, ...aliases], kind = 'unsurveyed', position: { east, north } } = landmark; return { name, aliases, kind, east, north }"
+      ]
+    },
+    {
+      "id": "3.4",
+      "title": "To the file and back",
+      "dir": "exercises/ch03/e04-round-trip",
+      "edit": ["store.js"],
+      "check": "checks/ch03/e04-round-trip.test.ts",
+      "hints": [
+        "JSON.stringify turns a value into JSON text and JSON.parse turns the text back into a value. Run main.js and compare what goes in with what comes out: the dates come back as strings.",
+        "JSON.stringify(landmarks, null, 2) indents with two spaces. In load, after JSON.parse, each landmark's surveyed is a string such as '1887-06-14T00:00:00.000Z', and new Date(thatString) makes the Date again.",
+        "save: return JSON.stringify(landmarks, null, 2). load: const landmarks = JSON.parse(text); then for (const landmark of landmarks) { landmark.surveyed = new Date(landmark.surveyed) }; then return landmarks. (for...of runs its block once for each item of an array; Chapter 5 has more on loops. A map that returns { ...landmark, surveyed: new Date(landmark.surveyed) } for each landmark does the same job.)"
+      ]
+    },
+    {
+      "id": "3.5",
+      "title": "Seal: the record that changed",
+      "dir": "exercises/ch03/e05-seal-correction",
+      "edit": ["corrections.js"],
+      "check": "checks/ch03/e05-seal-correction.test.ts",
+      "hints": [
+        "Run it: npm run field 3.5. The 1887 record kept its year, and lost its position and its list of sources. What is different about those two properties?",
+        "{ ...landmark } copies the first level only. surveyed is a number, so the copy has its own. position and sources are objects, so the copy holds references to the same two objects as the original.",
+        "Make the copy a deep one: const corrected = structuredClone(landmark). (Or copy each nested object by hand: { ...landmark, position: { ...landmark.position }, sources: [...landmark.sources] }.)"
+      ]
+    }
+  ]
+}

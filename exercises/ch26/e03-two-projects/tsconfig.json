@@ -1,0 +1,26 @@
+{
+  // 26.3 Two projects, one build
+  //
+  // The survey's repository now holds two projects: src/units, the
+  // Instrument room's conversions, and src/atlas, which imports them. Each
+  // has a tsconfig.json of its own and builds into its own folder under
+  // dist. Join them with project references, so that
+  //
+  //   npx tsc -b exercises/ch26/e03-two-projects
+  //
+  // builds units first, then atlas against the declarations units emitted:
+  //
+  //   1. A project that others reference must be "composite". Both
+  //      projects extend tsconfig.base.json, so say it there.
+  //   2. src/atlas/tsconfig.json must name the project it depends on, in
+  //      "references".
+  //   3. This file is the repository's "solution": it has no files of its
+  //      own, only references. It should reference both projects, so that
+  //      one command builds everything.
+  //
+  // When the build is quiet, run the result: node dist/atlas/main.js (from
+  // this folder), and run the build again with --verbose to see how little
+  // it does the second time.
+  "files": [],
+  "references": [{ "path": "./src/units" }]
+}

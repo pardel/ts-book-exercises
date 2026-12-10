@@ -1,0 +1,2070 @@
+{
+  "parts": [
+    {
+      "n": 1,
+      "title": "The rough sketches",
+      "subtitle": "JavaScript",
+      "summary": "The Guild's satchel of old field sketches is quick to read and often wrong. You learn JavaScript by redrawing them: values, objects, functions, classes, modules and asynchronous code, and the runtime surprises that come with each."
+    },
+    {
+      "n": 2,
+      "title": "The survey",
+      "subtitle": "TypeScript foundations",
+      "summary": "Measure what was sketched. You move the field notes to TypeScript one file at a time: annotations and inference, object types, unions and narrowing, functions, classes and the ways to name a fixed set of values."
+    },
+    {
+      "n": 3,
+      "title": "The grand atlas",
+      "subtitle": "Advanced types",
+      "summary": "One survey becomes a library other guilds can rely on. Generics, mapped and conditional types, template literal and branded types, declaration files, and checking data that arrives from outside."
+    },
+    {
+      "n": 4,
+      "title": "The working atlas",
+      "subtitle": "TypeScript in practice",
+      "summary": "Put the atlas into service: strict mode flag by flag, asynchronous code with types, tests that check types as well as values, a published package, and a map in the browser."
+    }
+  ],
+  "chapters": [
+    {
+      "n": 1,
+      "part": 1,
+      "title": "Arriving at the Guild",
+      "page": "part1/ch01-arriving",
+      "learn": "Where JavaScript runs, running a script with Node, the console, modules you can import, and command-line arguments",
+      "review": "A total ascent of 612441 metres",
+      "exercises": [
+        {
+          "id": "1.1",
+          "title": "First field note",
+          "dir": "exercises/ch01/e01-first-field-note",
+          "edit": [
+            "main.js"
+          ],
+          "check": "checks/ch01/e01-first-field-note.test.ts",
+          "hints": [
+            "A template literal is text between backticks, and ${...} inside it puts the value of an expression into the text: `Height: ${elevation} m`.",
+            "Math.round(elevation * 3.28084) gives the feet as a whole number. Any number has a toFixed(1) method that returns it as text with one decimal place: (61).toFixed(1) is '61.0'.",
+            "Three console.log calls: console.log(name), then console.log(`Height: ${elevation} m (${Math.round(elevation * 3.28084)} ft)`), then console.log(`Position: ${east.toFixed(1)} km east, ${north.toFixed(1)} km north`)."
+          ]
+        },
+        {
+          "id": "1.2",
+          "title": "Describe a landmark",
+          "dir": "exercises/ch01/e02-describe",
+          "edit": [
+            "survey.js"
+          ],
+          "check": "checks/ch01/e02-describe.test.ts",
+          "hints": [
+            "The landmark is an object. landmark.name, landmark.kind and landmark.elevation read its properties.",
+            "Build the text with a template literal and return it. Returning is not printing: the caller decides what to do with the text.",
+            "return `${landmark.name} (${landmark.kind}, ${landmark.elevation} m)`"
+          ]
+        },
+        {
+          "id": "1.3",
+          "title": "Ask the archive",
+          "dir": "exercises/ch01/e03-ask-the-archive",
+          "edit": [
+            "main.js"
+          ],
+          "check": "checks/ch01/e03-ask-the-archive.test.ts",
+          "hints": [
+            "process.argv is an array: the path to node, the path to your script, then the arguments. The id is process.argv[2], and it is undefined when there is none.",
+            "landmarks.find((l) => l.id === id) returns the first landmark whose id matches, or undefined. landmarks.map((l) => l.id).join(', ') makes the list of ids.",
+            "Three cases, in order: no id (usage message), an id that find cannot find (the list of ids), and a landmark that it can. The first two use console.error and set process.exitCode = 1."
+          ]
+        },
+        {
+          "id": "1.4",
+          "title": "Seal: total ascent",
+          "dir": "exercises/ch01/e04-seal-total-ascent",
+          "edit": [
+            "route.js"
+          ],
+          "run": "route.js",
+          "check": "checks/ch01/e04-seal-total-ascent.test.ts",
+          "hints": [
+            "+ is worked out from left to right. Once one side is a string, + joins text.",
+            "'Total ascent: ' + first is a string, so the next + joins second onto it as text.",
+            "Add the numbers first: 'Total ascent: ' + (first + second) + ' m', or a template literal: `Total ascent: ${first + second} m`."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "part": 1,
+      "title": "Field notes",
+      "page": "part1/ch02-field-notes",
+      "learn": "Values and primitive types, const and let, strings and their methods, numbers and floating point, turning text into numbers, null and undefined, typeof",
+      "review": "Two positions compared with === after arithmetic",
+      "exercises": [
+        {
+          "id": "2.1",
+          "title": "Heights from 1887",
+          "dir": "exercises/ch02/e01-old-heights",
+          "edit": [
+            "heights.js"
+          ],
+          "check": "checks/ch02/e01-old-heights.test.ts",
+          "hints": [
+            "Clean the note before you read it: note.trim() removes the spaces around it, and replaceAll(',', '') takes the comma out of '9,560 ft'. Each returns a new string, so keep the result in a const.",
+            "parseFloat reads the number at the start of a string and stops at the first character that cannot be part of one, so parseFloat('9560 ft') is 9560. It gives NaN when there is no number at the start, which is what an unreadable note should give. Number('9560 ft') is NaN, and Number('') is 0: neither is what you want here.",
+            "const text = note.trim().replaceAll(',', ''); const value = parseFloat(text). Then if text.endsWith('ft'), return Math.round(value / 3.28084), and otherwise return Math.round(value). Math.round(NaN) is NaN, so the unreadable notes need no case of their own."
+          ]
+        },
+        {
+          "id": "2.2",
+          "title": "Grid references",
+          "dir": "exercises/ch02/e02-grid-references",
+          "edit": [
+            "grid.js"
+          ],
+          "check": "checks/ch02/e02-grid-references.test.ts",
+          "hints": [
+            "Two steps for each number: give it one decimal place, then put zeros on its left. The first step turns the number into a string, which is what the second step needs.",
+            "east.toFixed(1) is a string such as '86.2' or '5.5'. padStart(5, '0') adds zeros on the left until the string is five characters long: '086.2', '005.5'. A string that is long enough already is left alone.",
+            "return `E${east.toFixed(1).padStart(5, '0')} N${north.toFixed(1).padStart(5, '0')}`. A small function for one coordinate saves writing the chain twice."
+          ]
+        },
+        {
+          "id": "2.3",
+          "title": "Chains",
+          "dir": "exercises/ch02/e03-chains",
+          "edit": [
+            "chains.js"
+          ],
+          "check": "checks/ch02/e03-chains.test.ts",
+          "hints": [
+            "For chainsToMetres, toFixed(1) rounds to one decimal place but returns a string. For milesAndChains, remember that / never drops the fraction: 282 / 80 is 3.525.",
+            "To round to one decimal place and keep a number: multiply by 10, Math.round, divide by 10. (Number(x.toFixed(1)) also works.) For whole miles, Math.floor(chains / 80) drops the fraction, and chains % 80 is the remainder.",
+            "chainsToMetres: return Math.round(chains * 20.1168 * 10) / 10. milesAndChains: return `${Math.floor(chains / 80)} mi ${chains % 80} ch`."
+          ]
+        },
+        {
+          "id": "2.4",
+          "title": "Seal: the pass that moved",
+          "dir": "exercises/ch02/e04-seal-same-place",
+          "edit": [
+            "resurvey.js"
+          ],
+          "check": "checks/ch02/e04-seal-same-place.test.ts",
+          "hints": [
+            "Print 55.3 + 2.8 in the REPL. It is not quite 58.1, so === says the two are different. The question to ask of two measurements is not whether they are equal, but whether they are close enough.",
+            "Close enough means that the difference is smaller than a tolerance: Math.abs(a - b) < 0.001. Math.abs drops the sign, so that it does not matter which of the two is larger. Both east and north have to pass.",
+            "Write function near(a, b) { return Math.abs(a - b) < 0.001 } and make samePlace return near(east1887, east1994) && near(north1887, north1994)."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "part": 1,
+      "title": "Landmarks",
+      "page": "part1/ch03-landmarks",
+      "learn": "Objects and arrays, destructuring, spread and rest, entries, references and copies, JSON",
+      "review": "A copied record that changes the original when it is edited",
+      "exercises": [
+        {
+          "id": "3.1",
+          "title": "An index of the archive",
+          "dir": "exercises/ch03/e01-index-by-id",
+          "edit": [
+            "index.js"
+          ],
+          "check": "checks/ch03/e01-index-by-id.test.ts",
+          "hints": [
+            "Object.fromEntries builds an object from an array of [key, value] pairs, and Object.entries turns an object into such an array. Both functions are about making the right pairs.",
+            "For indexById, the pair for a landmark is [landmark.id, landmark], and map makes one for each: landmarks.map((landmark) => [landmark.id, landmark]). For inFeet, start from Object.entries(heights) and map each [id, metres] pair to [id, Math.round(metres * 3.28084)].",
+            "indexById: return Object.fromEntries(landmarks.map((landmark) => [landmark.id, landmark])). inFeet: return Object.fromEntries(Object.entries(heights).map(([id, metres]) => [id, Math.round(metres * 3.28084)]))."
+          ]
+        },
+        {
+          "id": "3.2",
+          "title": "A survey update",
+          "dir": "exercises/ch03/e02-survey-update",
+          "edit": [
+            "update.js"
+          ],
+          "check": "checks/ch03/e02-survey-update.test.ts",
+          "hints": [
+            "Two new things are needed, and nothing old may change: a new array, and a new object for the one landmark that is updated. The other landmarks can go into the new array as they are.",
+            "{ ...landmark, ...changes } is a new object with the landmark's properties and then the changes, which win where both have the same property. map gives you a new array: its function returns what goes into each position.",
+            "return archive.map((landmark) => { if (landmark.id === id) { return { ...landmark, ...changes } } return landmark })"
+          ]
+        },
+        {
+          "id": "3.3",
+          "title": "Index cards",
+          "dir": "exercises/ch03/e03-index-cards",
+          "edit": [
+            "card.js"
+          ],
+          "check": "checks/ch03/e03-index-cards.test.ts",
+          "hints": [
+            "Take the record apart with destructuring, in as many steps as you like: const { names, kind, position } = landmark is a start. Then const [name, ...aliases] = names gives the first name and an array of the rest.",
+            "A default covers the missing kind: const { kind = 'unsurveyed' } = landmark. A nested pattern reaches inside position: const { position: { east, north } } = landmark. Once you have variables called name, aliases, kind, east and north, the card is { name, aliases, kind, east, north }.",
+            "const { names: [name, ...aliases], kind = 'unsurveyed', position: { east, north } } = landmark; return { name, aliases, kind, east, north }"
+          ]
+        },
+        {
+          "id": "3.4",
+          "title": "To the file and back",
+          "dir": "exercises/ch03/e04-round-trip",
+          "edit": [
+            "store.js"
+          ],
+          "check": "checks/ch03/e04-round-trip.test.ts",
+          "hints": [
+            "JSON.stringify turns a value into JSON text and JSON.parse turns the text back into a value. Run main.js and compare what goes in with what comes out: the dates come back as strings.",
+            "JSON.stringify(landmarks, null, 2) indents with two spaces. In load, after JSON.parse, each landmark's surveyed is a string such as '1887-06-14T00:00:00.000Z', and new Date(thatString) makes the Date again.",
+            "save: return JSON.stringify(landmarks, null, 2). load: const landmarks = JSON.parse(text); then for (const landmark of landmarks) { landmark.surveyed = new Date(landmark.surveyed) }; then return landmarks. (for...of runs its block once for each item of an array; Chapter 5 has more on loops. A map that returns { ...landmark, surveyed: new Date(landmark.surveyed) } for each landmark does the same job.)"
+          ]
+        },
+        {
+          "id": "3.5",
+          "title": "Seal: the record that changed",
+          "dir": "exercises/ch03/e05-seal-correction",
+          "edit": [
+            "corrections.js"
+          ],
+          "check": "checks/ch03/e05-seal-correction.test.ts",
+          "hints": [
+            "Run it: npm run field 3.5. The 1887 record kept its year, and lost its position and its list of sources. What is different about those two properties?",
+            "{ ...landmark } copies the first level only. surveyed is a number, so the copy has its own. position and sources are objects, so the copy holds references to the same two objects as the original.",
+            "Make the copy a deep one: const corrected = structuredClone(landmark). (Or copy each nested object by hand: { ...landmark, position: { ...landmark.position }, sources: [...landmark.sources] }.)"
+          ]
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "part": 1,
+      "title": "Survey routines",
+      "page": "part1/ch04-survey-routines",
+      "learn": "Functions and arrows, parameters and defaults, scope and closures, map, filter and reduce, sort and its comparators, grouping",
+      "review": "Summits sorted by height that put 900 m above 2914 m",
+      "exercises": [
+        {
+          "id": "4.1",
+          "title": "Converters",
+          "dir": "exercises/ch04/e01-converters",
+          "edit": [
+            "convert.js"
+          ],
+          "check": "checks/ch04/e01-converters.test.ts",
+          "hints": [
+            "Both functions return a function. The function you return can use the parameters and variables of the call that made it, and it keeps them for as long as it exists: that is a closure.",
+            "makeConverter: a default parameter covers the missing digits (digits = 0). To round to that many places, multiply by 10 ** digits, Math.round, and divide by 10 ** digits. makeOdometer: declare let total = 0 inside makeOdometer, and return a function that adds to it. A default of 0 for its parameter makes walked() return the total unchanged.",
+            "makeConverter(factor, digits = 0): const scale = 10 ** digits; return (value) => Math.round(value * factor * scale) / scale. makeOdometer(): let total = 0; return (km = 0) => { total = total + km; return total }."
+          ]
+        },
+        {
+          "id": "4.2",
+          "title": "The figures for a kind",
+          "dir": "exercises/ch04/e02-kind-figures",
+          "edit": [
+            "stats.js"
+          ],
+          "check": "checks/ch04/e02-kind-figures.test.ts",
+          "hints": [
+            "Work in steps, and give each step a name: the landmarks of that kind (filter), their names (map), their elevations (map), the total of the elevations (reduce).",
+            "elevations.reduce((sum, elevation) => sum + elevation, 0) is the total. The highest is another reduce: (best, elevation) => Math.max(best, elevation), or Math.max(...elevations), where the three dots spread the array into separate arguments. Deal with the empty case before you divide: 0 / 0 is NaN, and Math.max() with no numbers is -Infinity.",
+            "const chosen = landmarks.filter((l) => l.kind === kind); const names = chosen.map((l) => l.name). If chosen.length === 0, return { count: 0, names, highest: null, mean: null }. Otherwise work out the elevations, their total and their highest, and return { count: chosen.length, names, highest, mean: Math.round(total / chosen.length) }."
+          ]
+        },
+        {
+          "id": "4.3",
+          "title": "The ranking",
+          "dir": "exercises/ch04/e03-ranking",
+          "edit": [
+            "ranking.js"
+          ],
+          "check": "checks/ch04/e03-ranking.test.ts",
+          "hints": [
+            "toSorted returns a sorted copy and leaves the array alone; sort would reorder the archive. Both take a comparator: a function of two items, a and b, that returns a negative number when a goes first and a positive number when b goes first.",
+            "For highest first, the comparator returns b.elevation - a.elevation. When the two elevations are equal that is 0, which says 'either order will do', so in that case return a.name.localeCompare(b.name) instead.",
+            "return landmarks.toSorted((a, b) => { if (a.elevation !== b.elevation) { return b.elevation - a.elevation } return a.name.localeCompare(b.name) })"
+          ]
+        },
+        {
+          "id": "4.4",
+          "title": "The gazetteer",
+          "dir": "exercises/ch04/e04-gazetteer",
+          "edit": [
+            "groups.js"
+          ],
+          "check": "checks/ch04/e04-gazetteer.test.ts",
+          "hints": [
+            "Object.groupBy(landmarks, (landmark) => landmark.kind) does the grouping: it returns an object with an array of landmarks for each kind. What is left is to turn each array of landmarks into an array of names.",
+            "Changing every value of an object is the pattern from Chapter 3: Object.entries gives [kind, group] pairs, map changes each pair, and Object.fromEntries builds the object. A group's names are group.map((landmark) => landmark.name).",
+            "const groups = Object.groupBy(landmarks, (landmark) => landmark.kind); return Object.fromEntries(Object.entries(groups).map(([kind, group]) => [kind, group.map((landmark) => landmark.name)]))"
+          ]
+        },
+        {
+          "id": "4.5",
+          "title": "Seal: the climbing register",
+          "dir": "exercises/ch04/e05-seal-climbing-register",
+          "edit": [
+            "register.js"
+          ],
+          "check": "checks/ch04/e05-seal-climbing-register.test.ts",
+          "hints": [
+            "Run it: npm run field 4.5. The four heights with four digits are in the right order among themselves. Only 900 is out of place. What would put 900 after 2914?",
+            "With no comparator, sort converts every item to a string and compares the strings, one character at a time. '900' comes after '2914' because '9' comes after '2'. Last season every height had four digits, and for strings of the same length the two orders agree.",
+            "Give sort a comparator that compares numbers: return heights.sort((a, b) => a - b)."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "part": 1,
+      "title": "Charting decisions",
+      "page": "part1/ch05-charting-decisions",
+      "learn": "Truthiness, == and ===, how operators convert, ?? and ||, ?., switch, and which loop goes with which collection",
+      "review": "A depth of zero that becomes ten",
+      "exercises": [
+        {
+          "id": "5.1",
+          "title": "Survey settings",
+          "dir": "exercises/ch05/e01-survey-settings",
+          "edit": [
+            "settings.js"
+          ],
+          "check": "checks/ch05/e01-survey-settings.test.ts",
+          "hints": [
+            "a ?? b gives a unless a is null or undefined. a || b gives b for every falsy a, and that includes 0, false and ''.",
+            "options may be missing altogether, and so may options.origin. options?.decimals is undefined when options is undefined, where options.decimals would throw. options?.origin?.east reads through both.",
+            "Return a new object with one line for each setting: decimals: options?.decimals ?? 1, surface: options?.surface ?? 312, and so on, and origin: { east: options?.origin?.east ?? 12, north: options?.origin?.north ?? 48.5 }."
+          ]
+        },
+        {
+          "id": "5.2",
+          "title": "Elevation bands",
+          "dir": "exercises/ch05/e02-elevation-bands",
+          "edit": [
+            "legend.js"
+          ],
+          "check": "checks/ch05/e02-elevation-bands.test.ts",
+          "hints": [
+            "In band, deal with the missing elevation first, with an explicit test: elevation === undefined || elevation === null. A test such as !elevation is also true for 0.",
+            "After that, a chain of ifs that return, from the lowest band up, needs only one comparison each: if (elevation < 0) return 'below sea level', then if (elevation < 200) return 'lowland', and so on. Whatever is left is 'alpine'.",
+            "In symbol, switch (kind) with one case for each kind, each returning its symbol. Cases can share a result: case 'lake': case 'river': case 'coast': return '~'. The default returns '?'. mapLabel is a template literal: `${symbol(landmark.kind)} ${landmark.name} (${band(landmark.elevation)})`."
+          ]
+        },
+        {
+          "id": "5.3",
+          "title": "The 1887 soundings",
+          "dir": "exercises/ch05/e03-old-soundings",
+          "edit": [
+            "soundings.js"
+          ],
+          "check": "checks/ch05/e03-old-soundings.test.ts",
+          "hints": [
+            "Number() converts too much to be used on its own: Number('') and Number(null) are 0, and Number(true) is 1. Decide what the value is with typeof before you convert it.",
+            "Three cases. A number: return it, unless Number.isNaN says it is NaN. A string: trim() it, return null if what is left === '', otherwise convert it with Number and return null if the result is NaN. Anything else: null.",
+            "measured: start with an empty array and loop with for (const record of records). Work out const depth = toDepth(record.depth), continue when depth === null, and otherwise push { station: record.station, depth }."
+          ]
+        },
+        {
+          "id": "5.4",
+          "title": "The soundings book",
+          "dir": "exercises/ch05/e04-soundings-book",
+          "edit": [
+            "book.js"
+          ],
+          "check": "checks/ch05/e04-soundings-book.test.ts",
+          "hints": [
+            "for (const [id, water] of Object.entries(book)) gives you each key and its value. Inside it, for (const sounding of water.soundings) walks that water's soundings.",
+            "Inside the inner loop, skip a sounding that was not measured with if (sounding.depth === null) continue. Count the others, and remember the deepest one so far in a variable that starts as undefined.",
+            "if (deepest === undefined || sounding.depth > deepest.depth) deepest = sounding. After the inner loop, deepest === undefined means not sounded; otherwise the line is `${id}: ${water.name}, ${count} ${count === 1 ? 'sounding' : 'soundings'}, deepest ${deepest.depth} m at ${deepest.station}`."
+          ]
+        },
+        {
+          "id": "5.5",
+          "title": "Seal: the channel depths",
+          "dir": "exercises/ch05/e05-seal-channel-depths",
+          "edit": [
+            "chart.js"
+          ],
+          "check": "checks/ch05/e05-seal-channel-depths.test.ts",
+          "hints": [
+            "Run npm run field 5.5 and compare station G4 with the readings in main.js. Which line of chart.js decides the depth that is printed?",
+            "reading.depth || 10 gives 10 whenever reading.depth is falsy. undefined is falsy, and so is 0.",
+            "Use the operator that replaces only null and undefined: const depth = reading.depth ?? 10."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "part": 1,
+      "title": "The expedition ledger",
+      "page": "part1/ch06-expedition-ledger",
+      "learn": "Classes, getters, setters and static members, private # fields, what a class is underneath, how this is decided, inheritance and composition",
+      "review": "A method passed as a callback that has lost its this",
+      "exercises": [
+        {
+          "id": "6.1",
+          "title": "The ledger",
+          "dir": "exercises/ch06/e01-ledger",
+          "edit": [
+            "ledger.js"
+          ],
+          "check": "checks/ch06/e01-ledger.test.ts",
+          "hints": [
+            "A private field is declared in the class body, with its #: #entries = []. Inside the class's methods it is this.#entries. Every new Ledger() gets an array of its own.",
+            "add(item, cost) starts with the refusals: if (typeof item !== 'string' || item === '') return false, then the same for a cost that is not a number, is NaN (Number.isNaN) or is less than 0. Only then this.#entries.push({ item, cost }) and return true.",
+            "A getter is a method with get in front and no parameters: get total() { … } adds up entry.cost over this.#entries. get entries() returns this.#entries.map((entry) => ({ ...entry })): a new array of copies."
+          ]
+        },
+        {
+          "id": "6.2",
+          "title": "Save and restore",
+          "dir": "exercises/ch06/e02-save-and-restore",
+          "edit": [
+            "ledger.js"
+          ],
+          "check": "checks/ch06/e02-save-and-restore.test.ts",
+          "hints": [
+            "toJSON is an ordinary method that returns a plain object, not text: JSON.stringify calls it and turns the result into text. The class already has a getter that hands out copies of the entries.",
+            "toJSON() { return { expedition: this.expedition, entries: this.entries } }. fromJSON goes the other way, and there is no ledger to call it on yet, so it is static: static fromJSON(data) { … }, called as Ledger.fromJSON(data).",
+            "Inside fromJSON: const ledger = new Ledger(data.expedition), then for (const entry of data.entries) ledger.add(entry.item, entry.cost), then return ledger."
+          ]
+        },
+        {
+          "id": "6.3",
+          "title": "The expedition",
+          "dir": "exercises/ch06/e03-expedition",
+          "edit": [
+            "expedition.js",
+            "route.js",
+            "ledger.js"
+          ],
+          "check": "checks/ch06/e03-expedition.test.ts",
+          "hints": [
+            "Expedition keeps the two objects in properties: this.route = route in the constructor, and a new Ledger() for each expedition (a field, ledger = new Ledger(), does that). Its methods pass the work on: spend returns this.ledger.add(item, cost).",
+            "get cost() returns this.ledger.total. summary() is a template literal, and putting an object in one calls its toString: `${this.name}: ${this.route}, ${this.cost} crowns`.",
+            "class WinterExpedition extends Expedition. Its constructor(name, route, guide) calls super(name, route) first, then sets this.guide = guide. Its summary() returns `${super.summary()}, guided by ${this.guide}`. It does not mention spend or cost at all."
+          ]
+        },
+        {
+          "id": "6.4",
+          "title": "Seal: the lost ledger",
+          "dir": "exercises/ch06/e04-seal-lost-ledger",
+          "edit": [
+            "purchases.js"
+          ],
+          "check": "checks/ch06/e04-seal-lost-ledger.test.ts",
+          "hints": [
+            "The error says that this was undefined inside record. this is set by the call. Which line decides how record gets called?",
+            "paid.forEach(ledger.record) reads the function off the ledger and hands it to forEach. forEach calls it as a plain function, with nothing to the left of a dot, so this is undefined.",
+            "Give forEach a function that makes the method call itself: paid.forEach((purchase) => ledger.record(purchase)). Or fix this in place: paid.forEach(ledger.record.bind(ledger))."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "part": 1,
+      "title": "Dispatches",
+      "page": "part1/ch07-dispatches",
+      "learn": "ES modules and CommonJS, named and default exports, how Node tells them apart, import.meta, JSON imports, package.json, dependencies and scripts",
+      "review": "A JSON import that works in a bundler and stops Node",
+      "exercises": [
+        {
+          "id": "7.1",
+          "title": "Split the field notes",
+          "dir": "exercises/ch07/e01-split-the-notes",
+          "edit": [
+            "main.js"
+          ],
+          "check": "checks/ch07/e01-split-the-notes.test.ts",
+          "hints": [
+            "Make the lib folder and move the code a piece at a time. lib/geo.js gets the constant and the two measuring functions, each with export in front. It needs no imports.",
+            "lib/format.js gets describe and leg, with export in front, and one import at the top for what they use: import { distance, toFeet } from './geo.js'. In Node the path needs its ./ and its .js.",
+            "lib/index.js is two lines: export * from './geo.js' and export * from './format.js'. What is left of main.js is import { describe, leg } from './lib/index.js', the two landmarks and the three console.log lines."
+          ]
+        },
+        {
+          "id": "7.2",
+          "title": "Data beside the module",
+          "dir": "exercises/ch07/e02-data-beside-the-module",
+          "edit": [
+            "archive.js"
+          ],
+          "check": "checks/ch07/e02-data-beside-the-module.test.ts",
+          "hints": [
+            "readFileSync('data/…') starts at the folder the command was run in. import.meta.dirname is the folder this module is in, as an absolute path, wherever the command was run.",
+            "import { join } from 'node:path', then const path = join(import.meta.dirname, 'data', `survey-${year}.json`). Give that path to readFileSync.",
+            "For a year with no file: import existsSync from node:fs as well, and before reading, if (!existsSync(path)) return []."
+          ]
+        },
+        {
+          "id": "7.3",
+          "title": "The old instruments",
+          "dir": "exercises/ch07/e03-old-instruments",
+          "edit": [
+            "convert.js",
+            "instruments.cjs"
+          ],
+          "check": "checks/ch07/e03-old-instruments.test.ts",
+          "hints": [
+            "The error message has the fix in it. A CommonJS module always has a default export: the whole of its module.exports. Named imports work only when Node can read the names from the file without running it.",
+            "import instruments from './instruments.cjs', and then const { chainsToMetres, rodsToMetres, linksToMetres } = instruments.",
+            "In routeMetres, start a total at 0 and loop over the legs, adding chainsToMetres(leg.chains ?? 0), rodsToMetres(leg.rods ?? 0) and linksToMetres(leg.links ?? 0). Round once at the end: Math.round(total * 10) / 10."
+          ]
+        },
+        {
+          "id": "7.4",
+          "title": "The party's package",
+          "dir": "exercises/ch07/e04-party-package",
+          "edit": [
+            "package.json",
+            "src/main.js"
+          ],
+          "brief": "src/main.js",
+          "check": "checks/ch07/e04-party-package.test.ts",
+          "run": "src/main.js",
+          "hints": [
+            "Run npm start in the exercise's folder and read the first error: Node cannot find main.js, because the start script names a file that is not where it says. Fix the path and run it again for the second error.",
+            "The second error is Node reading an ES module as CommonJS, because package.json says \"type\": \"commonjs\". The files use import and export: \"type\": \"module\".",
+            "\"scripts\": { \"start\": \"node src/main.js\" }. Then \"dependencies\": { \"@guild/tide-tables\": \"^2.3.1\" } and a new \"devDependencies\": { \"vitest\": \"^5.1.2\" }. Mind the commas: JSON allows none after the last item."
+          ]
+        },
+        {
+          "id": "7.5",
+          "title": "Seal: the gazetteer",
+          "dir": "exercises/ch07/e05-seal-json-import",
+          "edit": [
+            "gazetteer.js"
+          ],
+          "check": "checks/ch07/e05-seal-json-import.test.ts",
+          "hints": [
+            "Nothing in gazetteer.js ran: Node stopped while loading the modules. Which line asks Node to load something that is not JavaScript?",
+            "A bundler turns a .json file into JavaScript while it builds. Node follows the standard, which wants the import to say what kind of file it expects.",
+            "Add an import attribute to the import: import landmarks from './landmarks.json' with { type: 'json' }"
+          ]
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "part": 1,
+      "title": "Waiting for the scouts",
+      "page": "part1/ch08-waiting-for-scouts",
+      "learn": "The event loop, callbacks and promises, async and await, Promise.all, allSettled, race and any, timers, AbortController and fetch",
+      "review": "A report printed before the scouts it counts have answered",
+      "exercises": [
+        {
+          "id": "8.1",
+          "title": "Wrap the scout",
+          "dir": "exercises/ch08/e01-wrap-the-scout",
+          "edit": [
+            "scout.js"
+          ],
+          "check": "checks/ch08/e01-wrap-the-scout.test.ts",
+          "hints": [
+            "new Promise((resolve, reject) => { ... }) runs the function you give it straight away and hands it two functions. Call one of them later, from inside the runner's callback. And scout has to return the promise.",
+            "The runner calls done(error, report). When error is not null the runner failed: reject(error). Otherwise resolve(report).",
+            "return new Promise((resolve, reject) => { sendRunner(id, (error, report) => { if (error) reject(error); else resolve(report) }) })"
+          ]
+        },
+        {
+          "id": "8.2",
+          "title": "Gather in parallel",
+          "dir": "exercises/ch08/e02-gather",
+          "edit": [
+            "gather.js"
+          ],
+          "check": "checks/ch08/e02-gather.test.ts",
+          "hints": [
+            "A scout sets off when scout(id) is called, not when its promise is awaited. The loop calls scout and awaits it in the same breath, so the next scout cannot leave until this one is back.",
+            "ids.map((id) => scout(id)) calls scout for every id straight away and gives you an array of promises, in the order of ids. Something has to wait for all of them.",
+            "return Promise.all(ids.map((id) => scout(id))). Promise.all fulfils with the values in the order of the array it was given, and rejects as soon as one of the promises does."
+          ]
+        },
+        {
+          "id": "8.3",
+          "title": "Who did not come back",
+          "dir": "exercises/ch08/e03-roll-call",
+          "edit": [
+            "roll-call.js"
+          ],
+          "check": "checks/ch08/e03-roll-call.test.ts",
+          "hints": [
+            "Promise.all rejects as soon as one promise does, and the other reports are lost. Promise.allSettled waits for every promise and never rejects.",
+            "allSettled fulfils with one result for each promise, in the same order: { status: 'fulfilled', value } or { status: 'rejected', reason }. The reason is the Error, so its text is reason.message. results[i] belongs to ids[i].",
+            "const results = await Promise.allSettled(ids.map((id) => scout(id))). Then go through them with results.forEach((result, i) => ...): push result.value onto reports when result.status === 'fulfilled', and otherwise push { id: ids[i], reason: result.reason.message } onto missing."
+          ]
+        },
+        {
+          "id": "8.4",
+          "title": "Give up on a slow scout",
+          "dir": "exercises/ch08/e04-give-up",
+          "edit": [
+            "give-up.js"
+          ],
+          "check": "checks/ch08/e04-give-up.test.ts",
+          "hints": [
+            "AbortSignal.timeout(ms) makes a signal that aborts by itself after ms milliseconds. Pass it to the scout as scout(id, { signal }). That is enough for a scout who watches the signal, and scouts.js has one who does not.",
+            "For the stubborn scout, make a second promise that rejects when the signal aborts: signal.addEventListener('abort', () => reject(signal.reason)). Then let the two promises race.",
+            "const signal = AbortSignal.timeout(ms); const tooLate = new Promise((resolve, reject) => { signal.addEventListener('abort', () => reject(signal.reason)) }); return Promise.race([scout(id, { signal }), tooLate])"
+          ]
+        },
+        {
+          "id": "8.5",
+          "title": "Seal: the morning report",
+          "dir": "exercises/ch08/e05-seal-morning-report",
+          "edit": [
+            "report.js"
+          ],
+          "check": "checks/ch08/e05-seal-morning-report.test.ts",
+          "run": "report.js",
+          "hints": [
+            "The await pauses the callback it is in, and nothing else. forEach calls the callback three times, ignores the three promises it gets back, and returns. The count is printed next, with every scout still on the way.",
+            "Something has to wait for the scouts before the count is printed. Either a for...of loop over the roll with await ask(id) in its body, or roll.map(...) to keep the promises and await Promise.all(...) to wait for them. A module can use await at its top level.",
+            "const lines = await Promise.all(roll.map(async (id) => { const reading = await ask(id); return `${reading.name}: ${reading.elevation} m` })). Return each line rather than pushing it: Promise.all keeps the order of the roll, and pushing keeps the order in which the scouts answered."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "part": 1,
+      "title": "When the map lies",
+      "page": "part1/ch09-when-the-map-lies",
+      "learn": "Throwing and catching errors, causes and custom error classes, checks at the edge of a program, and the five kinds of bug that nothing reports until the code runs",
+      "review": "A catch block that turns every failure into an empty ledger",
+      "exercises": [
+        {
+          "id": "9.1",
+          "title": "A SurveyError with a cause",
+          "dir": "exercises/ch09/e01-survey-error",
+          "edit": [
+            "survey-error.js"
+          ],
+          "check": "checks/ch09/e01-survey-error.test.ts",
+          "hints": [
+            "class SurveyError extends Error makes it a kind of Error. A class field, name = 'SurveyError', replaces the inherited name. Error's own constructor takes the message and an options object with the cause: super(message, { cause }).",
+            "constructor(message, { landmark, cause } = {}) { super(message, { cause }); this.landmark = landmark }. In readingFor, put only JSON.parse inside the try, and in the catch throw new SurveyError(`Unreadable reading for ${id}`, { landmark: id, cause: error }).",
+            "After the try and catch, check the reading: if (typeof reading.elevation !== 'number') throw new SurveyError(`No elevation in the reading for ${id}`, { landmark: id }). Then return reading.elevation. Testing typeof, not truthiness, lets an elevation of 0 through."
+          ]
+        },
+        {
+          "id": "9.2",
+          "title": "Parse at the edge",
+          "dir": "exercises/ch09/e02-parse-elevation",
+          "edit": [
+            "parse.js"
+          ],
+          "check": "checks/ch09/e02-parse-elevation.test.ts",
+          "hints": [
+            "Three checks, in order: is it text at all (typeof), is the text a number, and is the number in range. Each one throws with new TypeError(message) or new RangeError(message), and the last line returns the number.",
+            "Number(text) gives NaN for '2,914' and '2914m', and Number.isNaN tests for it. Number('') and Number('   ') are 0, so test text.trim() === '' as well. parseFloat would accept '2914m'.",
+            "if (typeof text !== 'string') throw new TypeError(`Expected an elevation as text, and got ${typeof text}`). Then const metres = Number(text), and if (text.trim() === '' || Number.isNaN(metres)) throw new TypeError(`Not an elevation: \"${text}\"`). Then if (metres < -500 || metres > 9000) throw new RangeError(`Elevation out of range: ${metres} m`). Then return metres."
+          ]
+        },
+        {
+          "id": "9.3",
+          "title": "Close the ledger",
+          "dir": "exercises/ch09/e03-close-the-ledger",
+          "edit": [
+            "with-ledger.js"
+          ],
+          "check": "checks/ch09/e03-close-the-ledger.test.ts",
+          "hints": [
+            "A finally block runs when its try block finishes, whether by returning or by throwing. It needs no catch: with try and finally alone, the error carries on to the caller after the finally block has run.",
+            "ledger.open() stays outside. The call to work goes in the try, and ledger.close() in the finally. The work is async, so it has to be awaited inside the try, or the try block is over before the work is.",
+            "ledger.open(); try { return await work(ledger) } finally { ledger.close() }. It is `return await`, not `return`: without the await, the function leaves the try with a pending promise and closes the ledger while the work is still going on."
+          ]
+        },
+        {
+          "id": "9.4",
+          "title": "The tour",
+          "dir": "exercises/ch09/e04-the-tour",
+          "edit": [
+            "field-notes.js",
+            "landmarks.js"
+          ],
+          "check": "checks/ch09/e04-the-tour.test.ts",
+          "hints": [
+            "Run it, with npm run field 9.4, and work back from each wrong value to the line that made it. undefined m is a property that does not exist. NaN from the 1887 landmark is arithmetic on something that is not a number. A total that is text has had text added to it.",
+            "The misspelt property is in height. The text is one of the elevations in landmarks.js. The call to toMetres in height has its two arguments the wrong way round: the function's own parameters are (value, unit).",
+            "In height: toMetres(landmark.elevation, 'ft') and return landmark.elevation. In landmarks.js: elevation: 2451, without the quotes. In byId: keep the result of find in a variable, and if it is undefined, throw new Error(`No landmark with the id ${id}`), otherwise return it."
+          ]
+        },
+        {
+          "id": "9.5",
+          "title": "Seal: the empty ledger",
+          "dir": "exercises/ch09/e05-seal-empty-ledger",
+          "edit": [
+            "ledger.js"
+          ],
+          "check": "checks/ch09/e05-seal-empty-ledger.test.ts",
+          "hints": [
+            "The catch block runs for every error thrown in the try block: a file that is missing, a file that is not JSON, a file that holds something other than a list, and any mistake in the two lines themselves. It gives the same answer to all of them.",
+            "An error from node:fs has a code. For a file that does not exist it is 'ENOENT'. That is the only failure that means the party has no entries yet.",
+            "In the catch block: if (error.code === 'ENOENT') return [], and then throw error. You can also wrap it, to say which ledger it was: throw new Error(`The ledger ${file} could not be read`, { cause: error })."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 10,
+      "part": 2,
+      "title": "The surveyor's instruments",
+      "page": "part2/ch10-instruments",
+      "learn": "What TypeScript is and is not, tsc and tsconfig.json, running TypeScript in Node, inference and annotations, checkJs and JSDoc",
+      "review": "A check script that runs the code and never checks a type",
+      "exercises": [
+        {
+          "id": "10.1",
+          "title": "Check the sketches",
+          "dir": "exercises/ch10/e01-check-the-sketches",
+          "edit": [
+            "tsconfig.json",
+            "notes.js"
+          ],
+          "check": "checks/ch10/e01-check-the-sketches.test.ts",
+          "hints": [
+            "Two compiler options: one lets tsc read .js files, and the other makes it report errors in them. Both go in compilerOptions.",
+            "\"allowJs\": true and \"checkJs\": true. Then npx tsc -p exercises/ch10/e01-check-the-sketches lists two errors in notes.js.",
+            "One landmark's elevation is the text '2451' rather than the number 2451, which turns totalHeight's sum into text. And describe misspells elevation, so it prints undefined."
+          ]
+        },
+        {
+          "id": "10.2",
+          "title": "Annotate in comments",
+          "dir": "exercises/ch10/e02-annotate-in-comments",
+          "edit": [
+            "routes.js"
+          ],
+          "check": "checks/ch10/e02-annotate-in-comments.test.ts",
+          "hints": [
+            "A JSDoc comment starts with /** and sits right above what it describes. @param {type} name gives a parameter's type, and @returns {type} the return type.",
+            "@typedef {object} Route declares a type, and one @property {type} name line per property describes it. An array of numbers is {number[]}.",
+            "Above ascent: @param {number[]} legs and @returns {number}. Above summary: @param {Route} route and @returns {string}. The @typedef with @property {string} from, @property {string} to and @property {number[]} legs can go at the top of the file."
+          ]
+        },
+        {
+          "id": "10.3",
+          "title": "The first TypeScript file",
+          "dir": "exercises/ch10/e03-first-ts-file",
+          "edit": [
+            "src/geo.ts"
+          ],
+          "check": "checks/ch10/e03-first-ts-file.test.ts",
+          "run": "src/main.ts",
+          "hints": [
+            "An annotation goes after a name, with a colon: (metres: number). A return type goes after the parameter list: function feet(metres: number): number.",
+            "export type GridPoint = { east: number; north: number } names the shape of a point once. Then (a: GridPoint, b: GridPoint).",
+            "distance(a: GridPoint, b: GridPoint): number, feet(metres: number): number and gridRef(point: GridPoint): string. The bodies do not change."
+          ]
+        },
+        {
+          "id": "10.4",
+          "title": "Seal: the check script",
+          "dir": "exercises/ch10/e04-seal-check-script",
+          "edit": [
+            "package.json"
+          ],
+          "brief": "src/main.ts",
+          "check": "checks/ch10/e04-seal-check-script.test.ts",
+          "hints": [
+            "Run npm run check in the exercise folder with a type error in main.ts. Does it notice?",
+            "node runs TypeScript by erasing the types. It never looks at them, so it cannot fail because of them.",
+            "The check script should run the type checker without writing any files: \"check\": \"tsc --noEmit\"."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 11,
+      "part": 2,
+      "title": "Contour lines",
+      "page": "part2/ch11-contour-lines",
+      "learn": "Primitive and literal types, widening and as const, arrays and tuples, any, unknown, never and void, type aliases",
+      "review": "A JSON.parse result annotated as number[] and never checked",
+      "exercises": [
+        {
+          "id": "11.1",
+          "title": "Grid positions",
+          "dir": "exercises/ch11/e01-grid-position",
+          "edit": [
+            "grid.ts",
+            "main.ts"
+          ],
+          "check": "checks/ch11/e01-grid-position.test.ts",
+          "hints": [
+            "A tuple type lists its elements in square brackets, and each can have a label: [east: number, north: number]. Put readonly in front and it cannot be changed. A question mark after a label makes that element optional.",
+            "export type GridPosition = readonly [east: number, north: number] and export type Fix = readonly [east: number, north: number, elevation?: number]. A Fix is not a GridPosition, because it may have three elements, so describeFix has to build the pair it passes to gridRef: gridRef([fix[0], fix[1]]).",
+            "In describeFix, const [east, north, elevation] = fix gives elevation the type number | undefined. Compare it with undefined (not with a truthiness test, which would treat sea level as missing). In main.ts, annotate the two constants: const quay: GridPosition = [12, 48.5], and import the type with import { …, type GridPosition } from './grid.ts'."
+          ]
+        },
+        {
+          "id": "11.2",
+          "title": "The kinds of landmark",
+          "dir": "exercises/ch11/e02-kinds",
+          "edit": [
+            "kinds.ts"
+          ],
+          "check": "checks/ch11/e02-kinds.test.ts",
+          "hints": [
+            "as const goes after a literal: [...] as const. It keeps every element's literal type, fixes the length and makes the array readonly.",
+            "typeof kinds, in a type, is the type of the constant: readonly ['peak', 'pass', …]. Indexing that type with [number] gives the type of its elements, which is the union of the seven names: export type Kind = (typeof kinds)[number].",
+            "corrin.kind is string because the properties of an object literal widen: they could be reassigned. Add as const after the closing brace of corrin, and its kind is the literal type 'peak', which is a Kind."
+          ]
+        },
+        {
+          "id": "11.3",
+          "title": "Leave the legs alone",
+          "dir": "exercises/ch11/e03-leave-the-legs",
+          "edit": [
+            "routes.ts"
+          ],
+          "check": "checks/ch11/e03-leave-the-legs.test.ts",
+          "hints": [
+            "export type Legs = readonly number[]. A readonly array has no push, sort or reverse, and its elements cannot be assigned, so tsc reports every line that would change it.",
+            "sort sorts in place and returns the same array. legs.toSorted((a, b) => b - a) returns a sorted copy and leaves legs alone, and toSorted exists on readonly arrays. The longest leg is its first element.",
+            "thereAndBack can build its result in one expression: return [...legs, ...legs.toReversed()]. That is a new number[], so its return type stays number[] and the caller may change it."
+          ]
+        },
+        {
+          "id": "11.4",
+          "title": "Unsurveyed values",
+          "dir": "exercises/ch11/e04-unsurveyed",
+          "edit": [
+            "old-survey.ts"
+          ],
+          "check": "checks/ch11/e04-unsurveyed.test.ts",
+          "hints": [
+            "With value: unknown, tsc rejects value.endsWith until you have proved what value is. Inside if (typeof value === 'string') { … } it is a string, and inside if (typeof value === 'number') it is a number.",
+            "refuse(value: unknown): never, with a body that throws: throw new TypeError(`Not a height: ${JSON.stringify(value)}`). Because it returns never, return refuse(value) is accepted in a function that returns number.",
+            "For text: work out whether it ends in ' ft', take the figure (value.slice(0, -3) for feet, or the whole text), and convert it with Number(). Refuse it if figure.trim() === '' or Number.isNaN(amount). Otherwise return Math.round(amount / FEET_PER_METRE) for feet, or the amount. A number is returned unless Number.isNaN(value). The last line of the function is return refuse(value)."
+          ]
+        },
+        {
+          "id": "11.5",
+          "title": "Seal: the ledger page",
+          "dir": "exercises/ch11/e05-seal-ledger-page",
+          "edit": [
+            "ledger.ts"
+          ],
+          "check": "checks/ch11/e05-seal-ledger-page.test.ts",
+          "hints": [
+            "JSON.parse returns any, and any can be assigned to number[] without a check. Which line makes a claim about the data that nothing has tested?",
+            "const data: unknown = JSON.parse(page). Now tsc will not let you return it as number[] until you have checked it: first that it is an array, with Array.isArray(data), then each item, with typeof item === 'number'. Throw a TypeError when either check fails.",
+            "After if (!Array.isArray(data)) throw new TypeError('…'), write const items: unknown[] = data, start an empty const heights: number[] = [], and loop: for (const item of items) { if (typeof item !== 'number') throw new TypeError('…'); heights.push(item) }. Return heights."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 12,
+      "part": 2,
+      "title": "Defining the terrain",
+      "page": "part2/ch12-defining-terrain",
+      "learn": "Object types, interfaces and type aliases, optional and readonly properties, index signatures and Record, excess property checks, structural typing",
+      "review": "An index signature that lets every misspelt property through",
+      "exercises": [
+        {
+          "id": "12.1",
+          "title": "The landmark record",
+          "dir": "exercises/ch12/e01-landmark-record",
+          "edit": [
+            "landmark.ts"
+          ],
+          "check": "checks/ch12/e01-landmark-record.test.ts",
+          "hints": [
+            "An interface lists properties, one to a line: export interface Landmark { name: string … }. readonly goes in front of a property's name, and a question mark after the name makes the property optional. A nested object type is written in place: position: { east: number; north: number }.",
+            "readonly id: string, name: string, kind: Kind, position: { east: number; north: number } and elevation?: number. Then label(landmark: Landmark): string and distance(a: Landmark, b: Landmark): number.",
+            "Inside label, landmark.elevation has the type number | undefined. Test it first: if (landmark.elevation === undefined) return `${landmark.name} (${landmark.kind})`. Do not write if (!landmark.elevation): Greywater Mouth's elevation is 0, which is falsy and is not missing."
+          ]
+        },
+        {
+          "id": "12.2",
+          "title": "The gazetteer",
+          "dir": "exercises/ch12/e02-gazetteer",
+          "edit": [
+            "gazetteer.ts"
+          ],
+          "check": "checks/ch12/e02-gazetteer.test.ts",
+          "hints": [
+            "export type Gazetteer = Record<string, Landmark>, and then export const gazetteer: Gazetteer = { … }. The annotation matters: without it, the constant's type is an object with exactly those seven keys.",
+            "find(gazetteer: Gazetteer, id: string): Landmark | undefined can keep its body: gazetteer[id] is typed Landmark, which fits the wider return type. add must not assign into its argument: return { ...gazetteer, [landmark.id]: landmark }.",
+            "In countByKind, const counts: Record<Kind, number> = {} is rejected, because all seven kinds are missing. Start from { peak: 0, pass: 0, lake: 0, river: 0, settlement: 0, coast: 0, forest: 0 }, and then counts[landmark.kind] += 1 for each of Object.values(gazetteer)."
+          ]
+        },
+        {
+          "id": "12.3",
+          "title": "Settlements",
+          "dir": "exercises/ch12/e03-settlements",
+          "edit": [
+            "settlement.ts"
+          ],
+          "check": "checks/ch12/e03-settlements.test.ts",
+          "hints": [
+            "export interface Settlement extends Landmark { … } starts with everything a Landmark has. Inside the braces go the properties that are new, and any that become narrower.",
+            "kind: 'settlement' narrows the kind from the union to one literal, which is allowed because every 'settlement' is a Kind. Then population: number and market?: string.",
+            "census(settlement: Settlement): string needs no change to its body: label accepts the Settlement because it has every property of a Landmark. largest(settlements: readonly Settlement[]): Settlement | undefined, with let best: Settlement | undefined inside it."
+          ]
+        },
+        {
+          "id": "12.4",
+          "title": "Shapes, not names",
+          "dir": "exercises/ch12/e04-shapes-not-names",
+          "edit": [
+            "route.ts",
+            "main.ts"
+          ],
+          "check": "checks/ch12/e04-shapes-not-names.test.ts",
+          "hints": [
+            "Look at what length and summary read from their argument: from, to, legs and note. That is the whole of Route. A Traverse has the first three, with the right types, so it can be passed without either type mentioning the other.",
+            "export interface Route { from: string; to: string; legs: readonly number[]; note?: string }, and both functions take (route: Route). tsc then reports the second call in main.ts: 'nite' does not exist in type 'Route'. It should be note.",
+            "The last call has the same slip and no error, because the object is not a literal at the point where a Route is expected: extra properties are allowed there, or the Traverse could not be passed either. Correct nite to note, import the type with import { summary, type Route } from './route.ts', and annotate the variable: const draft: Route = { … }."
+          ]
+        },
+        {
+          "id": "12.5",
+          "title": "Seal: coastal facts",
+          "dir": "exercises/ch12/e05-seal-coastal-facts",
+          "edit": [
+            "landmarks.ts",
+            "pilot.ts"
+          ],
+          "check": "checks/ch12/e05-seal-coastal-facts.test.ts",
+          "run": "pilot.ts",
+          "hints": [
+            "pilot.ts reads landmark.elevaton and landmark.tidalRnage. Why does tsc believe a Landmark has properties with those names?",
+            "The index signature, [fact: string]: string | number, says that every property name exists on a Landmark. Delete that line, and add the two facts the coast really has: tidalRange?: number and light?: string.",
+            "With the index signature gone, tsc reports three places in pilot.ts, each with a suggestion: tidalRnage should be tidalRange (twice) and elevaton should be elevation."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 13,
+      "part": 2,
+      "title": "Borders and crossings",
+      "page": "part2/ch13-borders",
+      "learn": "Union types and narrowing, discriminated unions, exhaustiveness checking with never, intersection types, and making impossible states impossible",
+      "review": "A default branch that hides a new kind of terrain",
+      "exercises": [
+        {
+          "id": "13.1",
+          "title": "Kinds of terrain",
+          "dir": "exercises/ch13/e01-kinds-of-terrain",
+          "edit": [
+            "terrain.ts"
+          ],
+          "check": "checks/ch13/e01-kinds-of-terrain.test.ts",
+          "hints": [
+            "Each interface has a kind whose type is a single literal, such as kind: 'peak', a name, and one measurement that is required: export interface Peak { kind: 'peak'; name: string; elevation: number }. The union is export type Terrain = Peak | Lake | River | Settlement.",
+            "export function assertNever(value: never): never { throw new Error(`Unexpected value: ${JSON.stringify(value)}`) }. Its parameter has the type never, so a call only compiles where tsc has ruled out every member of the union.",
+            "switch (terrain.kind) { case 'peak': return `${terrain.name}: a peak of ${terrain.elevation} m` … default: return assertNever(terrain) }. Inside each case, terrain has that kind's shape, so its measurement can be read. After the four cases nothing is left, which is why the default compiles."
+          ]
+        },
+        {
+          "id": "13.2",
+          "title": "A reading, or the reason there is none",
+          "dir": "exercises/ch13/e02-readings",
+          "edit": [
+            "reading.ts"
+          ],
+          "check": "checks/ch13/e02-readings.test.ts",
+          "hints": [
+            "Two shapes, joined with |. Both have station: string and a status, and the status is a different literal in each: 'measured' in the shape with a value, 'missing' in the shape with a reason. Neither shape has the other's property, not even as an optional one.",
+            "export type Reason = 'cloud' | 'instrument' | 'access', and export type Reading = { station: string; status: 'measured'; value: number } | { station: string; status: 'missing'; reason: Reason }.",
+            "In report, if (reading.status === 'measured') return `${reading.station}: ${reading.value} m`, and after that if only the missing shape is left, so reading.reason can be read. In mean, the same test is all that is needed before total += reading.value: a measured reading always has a value."
+          ]
+        },
+        {
+          "id": "13.3",
+          "title": "Entries in the old ledger",
+          "dir": "exercises/ch13/e03-old-entries",
+          "edit": [
+            "entries.ts"
+          ],
+          "check": "checks/ch13/e03-old-entries.test.ts",
+          "hints": [
+            "export type Entry = string | number | undefined. In height, if (!entry) is the bug: it is true for undefined and for '', and also for 0. Compare with undefined instead, then use typeof entry === 'number', and what is left is a string.",
+            "For the string: if (entry.trim() === '') return undefined, then const metres = Number(entry), and return undefined when Number.isNaN(metres). In year: if (surveyed === undefined) return undefined; if (surveyed instanceof Date) return surveyed.getFullYear(); and what is left is a string, so return Number(surveyed.slice(0, 4)).",
+            "In heights, const entries = Array.isArray(column) ? column : [column] turns one entry into a list of one. Then build the result with a loop: const found: number[] = [], and for each entry, const metres = height(entry); if (metres !== undefined) found.push(metres)."
+          ]
+        },
+        {
+          "id": "13.4",
+          "title": "Located and named",
+          "dir": "exercises/ch13/e04-located-and-named",
+          "edit": [
+            "chart.ts"
+          ],
+          "check": "checks/ch13/e04-located-and-named.test.ts",
+          "hints": [
+            "export interface Located { east: number; north: number }, export interface Named { name: string }, and the intersection is written with &: export type Labelled = Located & Named.",
+            "caption(feature: Labelled): string and westernmost(features: readonly Labelled[]): Labelled | undefined, with let best: Labelled | undefined inside it. Their bodies do not change.",
+            "label(position: Located, name: string): Labelled. Once position is a Located, tsc rejects position.name = name, because a Located has no name. Build a new object instead: return { ...position, name }."
+          ]
+        },
+        {
+          "id": "13.5",
+          "title": "Seal: the survey budget",
+          "dir": "exercises/ch13/e05-seal-survey-budget",
+          "edit": [
+            "budget.ts"
+          ],
+          "check": "checks/ch13/e05-seal-survey-budget.test.ts",
+          "hints": [
+            "Which branch runs for a forest? And what would tsc have said in the spring if that branch had not been there?",
+            "A default that returns a value accepts every kind the cases above it do not name, now and in future. Import assertNever from './terrain.ts' and make the branch default: return assertNever(terrain). tsc then reports that a Forest is not assignable to never.",
+            "Add the missing case above the default: case 'forest': return Math.ceil(terrain.area / 50). With all five kinds handled, terrain is never in the default branch, and the call to assertNever compiles."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 14,
+      "part": 2,
+      "title": "Typed routines",
+      "page": "part2/ch14-typed-routines",
+      "learn": "Function types and call signatures, optional, default and rest parameters, contextual typing, void, function compatibility, overloads, this parameters and never",
+      "review": "Overloads in an order that makes the precise one unreachable",
+      "exercises": [
+        {
+          "id": "14.1",
+          "title": "Formatters and visitors",
+          "dir": "exercises/ch14/e01-formatters-and-visitors",
+          "edit": [
+            "report.ts"
+          ],
+          "check": "checks/ch14/e01-formatters-and-visitors.test.ts",
+          "hints": [
+            "A function type is written like an arrow function with types and no body: export type Formatter = (landmark: Landmark) => string. A Visitor has two parameters and returns void.",
+            "Put the type on the constant, not on the parameter: export const plain: Formatter = (landmark) => landmark.name. The parameter takes its type from Formatter. Do that to inFeet and tsc reports that it returns a number.",
+            "inFeet should return `${landmark.name} (${Math.round(landmark.elevation * 3.28084)} ft)`. Then eachLandmark(landmarks: Landmark[], visit: Visitor): void and report(landmarks: Landmark[], format: Formatter): string[], with const lines: string[] = [] inside report, because an empty array cannot tell tsc what it will hold."
+          ]
+        },
+        {
+          "id": "14.2",
+          "title": "Three kinds of parameter",
+          "dir": "exercises/ch14/e02-three-kinds-of-parameter",
+          "edit": [
+            "routes.ts"
+          ],
+          "check": "checks/ch14/e02-three-kinds-of-parameter.test.ts",
+          "hints": [
+            "A rest parameter is written ...legs: number[] and is an array inside the function. A default is written places = 1, and needs no annotation. An optional parameter has a question mark: via?: string.",
+            "With a rest parameter, the loop over `arguments` can become legs.reduce((sum, leg) => sum + leg, 0). With a default, the line that tests places for undefined can go.",
+            "totalAscent(...legs: number[]): number, fixed(value: number, places = 1): string and describeRoute(from: string, to: string, via?: string): string. Inside describeRoute, via is string | undefined, and the test for undefined that is already there narrows it."
+          ]
+        },
+        {
+          "id": "14.3",
+          "title": "One id or several",
+          "dir": "exercises/ch14/e03-one-id-or-several",
+          "edit": [
+            "lookup.ts"
+          ],
+          "check": "checks/ch14/e03-one-id-or-several.test.ts",
+          "hints": [
+            "An overload signature is a function declaration without a body. Write one for each way of calling lookup, directly above the function that is there now.",
+            "The signatures need export too, and the same name. The existing function, with its union parameter, stays as it is: it is the implementation, and callers no longer see its signature.",
+            "export function lookup(id: string): Landmark | undefined, then export function lookup(ids: string[]): Landmark[], then the existing function."
+          ]
+        },
+        {
+          "id": "14.4",
+          "title": "Seal: the unreachable overload",
+          "dir": "exercises/ch14/e04-seal-overload-order",
+          "edit": [
+            "heights.ts"
+          ],
+          "check": "checks/ch14/e04-seal-overload-order.test.ts",
+          "hints": [
+            "In main.ts, hover over heightOf(to), whose argument is a SurveyedId, or write const height: number = heightOf('corrin') and read the error. Which of the two signatures did tsc choose?",
+            "tsc tries overload signatures from the top and stops at the first one that accepts the arguments. 'corrin' is a SurveyedId, and it is also a string.",
+            "Swap the two overload signatures (and their comments), so that heightOf(id: SurveyedId): number comes first and heightOf(id: string): number | undefined second. The implementation stays last."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 15,
+      "part": 2,
+      "title": "Guild classes",
+      "page": "part2/ch15-guild-classes",
+      "learn": "Classes in TypeScript: typed fields, readonly, private and #private, getters and setters, implements, abstract classes, override, classes as structural types, and syntax that cannot be erased",
+      "review": "A private field that is not private at run time",
+      "exercises": [
+        {
+          "id": "15.1",
+          "title": "The instrument room",
+          "dir": "exercises/ch15/e01-the-instrument-room",
+          "edit": [
+            "instruments.ts"
+          ],
+          "check": "checks/ch15/e01-the-instrument-room.test.ts",
+          "hints": [
+            "Fields are declared in the class body, above the constructor: readonly serial: string, and protected readings: number[] = []. A field with an initialiser does not need a line in the constructor.",
+            "export abstract class Instrument. Inside it, abstract members have a type and no body: abstract readonly unit: string and abstract read(): number. The read() that throws can go: no instance of Instrument can exist to call it.",
+            "In Theodolite: readonly unit = 'degrees', bearing: number, and constructor(serial: string, bearing: number). Barometer is the same with pressure, and its summary becomes override summary(): string. Giving read and unit a body in a subclass needs no override, because the base class had none to replace."
+          ]
+        },
+        {
+          "id": "15.2",
+          "title": "Surveyable",
+          "dir": "exercises/ch15/e02-surveyable",
+          "edit": [
+            "places.ts"
+          ],
+          "check": "checks/ch15/e02-surveyable.test.ts",
+          "hints": [
+            "import type { GridPoint, Surveyable } from './survey.ts', then export class Peak implements Surveyable, and the same for Lake. Run tsc again: it now reports the classes too, in places.ts, at the member that does not fit.",
+            "Peak's position should return { east: this.east, north: this.north }. A getter is a method with get in front and no parameters, read without brackets: get label(): string { … }.",
+            "In Peak, rename describe to a getter: get label(): string { return `${this.name} (${this.elevation} m)` }. In Lake, put get in front of label and keep its body. A getter with no setter is a readonly property, which is what the interface asks for."
+          ]
+        },
+        {
+          "id": "15.3",
+          "title": "Erasable syntax",
+          "dir": "exercises/ch15/e03-erasable-syntax",
+          "edit": [
+            "party.ts",
+            "tsconfig.json"
+          ],
+          "check": "checks/ch15/e03-erasable-syntax.test.ts",
+          "hints": [
+            "The option is \"erasableSyntaxOnly\": true, in compilerOptions. With it on, tsc reports the three constructor parameters that have a modifier in front of them.",
+            "A parameter property does two jobs: it declares a field, and it assigns the argument to it. Write both out: readonly name: string in the class body, a plain parameter name: string, and this.name = name in the constructor.",
+            "Fields: readonly name: string, base: string, and private readonly founded: number (or #founded: number, with this.#founded wherever it is used). The constructor becomes constructor(name: string, base: string, founded: number) with three assignments in its body."
+          ]
+        },
+        {
+          "id": "15.4",
+          "title": "Seal: the private token",
+          "dir": "exercises/ch15/e04-seal-private-token",
+          "edit": [
+            "client.ts"
+          ],
+          "check": "checks/ch15/e04-seal-private-token.test.ts",
+          "hints": [
+            "Run npm run field 15.4. JSON.stringify and console.log both print the token, and neither is TypeScript: they run after the types have been erased.",
+            "private is a note to tsc. Once it is erased, token is an ordinary property, and anything that lists properties finds it. JavaScript has its own private fields, whose names start with #.",
+            "Declare the field as #token: string, and use this.#token in the constructor and in headers(). Nothing outside the class can name a #private field, and JSON.stringify, Object.keys and console.log do not see it."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 16,
+      "part": 2,
+      "title": "Boxing the compass",
+      "page": "part2/ch16-boxing-the-compass",
+      "learn": "enum and const enum, unions of literals, as const objects with a derived union, satisfies, and how to choose between them",
+      "review": "A new enum member that renumbers every stored heading",
+      "exercises": [
+        {
+          "id": "16.1",
+          "title": "One list, written once",
+          "dir": "exercises/ch16/e01-one-list-written-once",
+          "edit": [
+            "directions.ts",
+            "compass.ts"
+          ],
+          "check": "checks/ch16/e01-one-list-written-once.test.ts",
+          "hints": [
+            "In compass.ts, put as const after the closing brace of the object. Its values then have the types 'north', 'east', 'south' and 'west', and the object is readonly.",
+            "export type Direction = (typeof Compass)[keyof typeof Compass] is the union of the object's values. Object.values(Compass) is the same values in a list, at run time: export const directions: Direction[] = Object.values(Compass).",
+            "For opposite, declare const opposites: Record<Direction, Direction> = { north: 'south', east: 'west', south: 'north', west: 'east' } and return opposites[direction]. A Record must have an entry for every Direction, so a fifth direction makes this table an error until it is added."
+          ]
+        },
+        {
+          "id": "16.2",
+          "title": "Map symbols",
+          "dir": "exercises/ch16/e02-map-symbols",
+          "edit": [
+            "symbols.ts"
+          ],
+          "check": "checks/ch16/e02-map-symbols.test.ts",
+          "hints": [
+            "Remove : Record<string, string> from the declaration, and write satisfies Record<Kind, string> after the object's closing brace. Run tsc: it names the misspelt kind first, and the missing one once that is fixed.",
+            "To keep the literal types, put as const before satisfies: } as const satisfies Record<Kind, string>. Then symbols.peak is the type '▲'.",
+            "export type MapSymbol = (typeof symbols)[Kind] is the union of the table's values, and symbolFor(kind: Kind): MapSymbol can return symbols[kind] as it does now. The table needs river: '≈', and forest spelt with one r."
+          ]
+        },
+        {
+          "id": "16.3",
+          "title": "Boxing the compass",
+          "dir": "exercises/ch16/e03-boxing-the-compass",
+          "edit": [
+            "compass.ts"
+          ],
+          "check": "checks/ch16/e03-boxing-the-compass.test.ts",
+          "hints": [
+            "The enum is used for two things: a list of names in order, and the position of each name in that list. An array has both. export const points = ['N', 'NNE', …, 'NNW'] as const.",
+            "export type CompassPoint = (typeof points)[number] is the union of the sixteen names. pointFor can index the array where it indexed the enum: points[Math.round(bearing / 22.5) % 16], which is a CompassPoint.",
+            "bearingOf(point: CompassPoint): number needs the position of the name, which the enum gave for free: points.indexOf(point) * 22.5."
+          ]
+        },
+        {
+          "id": "16.4",
+          "title": "Seal: the renumbered enum",
+          "dir": "exercises/ch16/e04-seal-renumbered-enum",
+          "edit": [
+            "sightings.ts"
+          ],
+          "check": "checks/ch16/e04-seal-renumbered-enum.test.ts",
+          "hints": [
+            "A numeric enum numbers its members from 0, in the order they are written. What number did North have before Unknown was added above it, and what number does it have now?",
+            "The archive's files hold the numbers, not the names. A member's number must never change once data has been stored with it, so a new member has to take a number that was never used.",
+            "Give every member its number explicitly: North = 0, East = 1, South = 2, West = 3, Unknown = 4. Then the order of the lines no longer decides anything. (Moving Unknown to the end also passes, until the next person tidies the list.)"
+          ]
+        }
+      ]
+    },
+    {
+      "n": 17,
+      "part": 3,
+      "title": "Map templates",
+      "page": "part3/ch17-map-templates",
+      "learn": "Generic functions, types and classes, inference from arguments, constraints, defaults, what generics are not, and when not to use them",
+      "review": "A generic loader whose as T promises a type that nothing checked",
+      "exercises": [
+        {
+          "id": "17.1",
+          "title": "Index by id",
+          "dir": "exercises/ch17/e01-index-by-id",
+          "edit": [
+            "lookup.ts",
+            "main.ts"
+          ],
+          "check": "checks/ch17/e01-index-by-id.test.ts",
+          "hints": [
+            "A type parameter goes in angle brackets after the function's name: function indexById<T>(items: T[]). Use T wherever the function said any.",
+            "With a bare T, tsc rejects item.id, because T could be anything. A constraint says what T must have: <T extends { id: string }>.",
+            "function indexById<T extends { id: string }>(items: T[]): Map<string, T>, with new Map<string, T>() inside. Then tsc reports elevaton in main.ts: it should be elevation."
+          ]
+        },
+        {
+          "id": "17.2",
+          "title": "A registry of anything",
+          "dir": "exercises/ch17/e02-registry",
+          "edit": [
+            "registry.ts"
+          ],
+          "check": "checks/ch17/e02-registry.test.ts",
+          "hints": [
+            "A class takes its type parameters after its name: class Registry<T extends { id: string }>. Inside the class, T is a type like any other, and every Landmark in the old class becomes T.",
+            "The field becomes #items = new Map<string, T>(). In add, check this.#items.has(item.id) before you set, and throw new Error with the id in its message.",
+            "A getter is written get size(): number { return this.#items.size }. With that, add(item: T): this, get(id: string): T | undefined and all(): T[], the import of Landmark can go."
+          ]
+        },
+        {
+          "id": "17.3",
+          "title": "Pluck and group",
+          "dir": "exercises/ch17/e03-pluck-and-group",
+          "edit": [
+            "columns.ts"
+          ],
+          "check": "checks/ch17/e03-pluck-and-group.test.ts",
+          "hints": [
+            "Two type parameters: T for the record, and K for the key. K must be one of T's keys, which is the constraint K extends keyof T.",
+            "The type of the property K of a T is written T[K]. So pluck<T, K extends keyof T>(items: T[], key: K) returns T[K][], and groupBy returns Map<T[K], T[]>.",
+            "In groupBy: const groups = new Map<T[K], T[]>(). For each item, look up groups.get(item[key]). If there is a group, push the item onto it. If not, groups.set(item[key], [item])."
+          ]
+        },
+        {
+          "id": "17.4",
+          "title": "A survey of anything",
+          "dir": "exercises/ch17/e04-survey-of-anything",
+          "edit": [
+            "survey.ts"
+          ],
+          "check": "checks/ch17/e04-survey-of-anything.test.ts",
+          "hints": [
+            "An interface takes type parameters like a function does, and a parameter can have a default: interface Survey<T = Landmark> { …; items: T[] }.",
+            "Summary is declared the same way: interface Summary<T> { region: string; count: number; highest: T | undefined }. summarise needs a constraint rather than a fixed type: function summarise<T extends { elevation: number }>(survey: Survey<T>): Summary<T>. Inside it, highest is a T | undefined.",
+            "mapSurvey has two type parameters, and the second is inferred from the callback: function mapSurvey<T, U>(survey: Survey<T>, change: (item: T) => U): Survey<U>. Return { region: survey.region, party: survey.party, items: survey.items.map(change) }."
+          ]
+        },
+        {
+          "id": "17.5",
+          "title": "Seal: the generic loader",
+          "dir": "exercises/ch17/e05-seal-generic-loader",
+          "edit": [
+            "loader.ts"
+          ],
+          "check": "checks/ch17/e05-seal-generic-loader.test.ts",
+          "hints": [
+            "T appears in load's return type and nowhere in its parameters, so nothing the caller passes in can decide it. Whatever the caller writes between the angle brackets is believed.",
+            "Give T somewhere to come from: a second parameter, check: (value: unknown) => T. JSON.parse's result goes into the check, and the check's result comes out of load.",
+            "function load<T>(json: string, check: (value: unknown) => T): T { return check(JSON.parse(json)) }. In totalElevation: const landmarks = load(json, toLandmarks), with toLandmarks imported from './inspect.ts'. The import of Landmark is no longer needed."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 18,
+      "part": 3,
+      "title": "Redrawing the map",
+      "page": "part3/ch18-redrawing-the-map",
+      "learn": "keyof, typeof and indexed access types, mapped types and their modifiers, filtering keys with as, and the built-in utility types",
+      "review": "An Omit with a misspelt key, which removes nothing and reports nothing",
+      "exercises": [
+        {
+          "id": "18.1",
+          "title": "One source of truth",
+          "dir": "exercises/ch18/e01-one-source",
+          "edit": [
+            "derived.ts"
+          ],
+          "check": "checks/ch18/e01-one-source.test.ts",
+          "hints": [
+            "Each of the three is one or two utility types applied to Landmark: Partial, Pick and Readonly are enough. Nothing in derived.ts should list Landmark's properties again, except the names you Pick.",
+            "type LandmarkSummary = Pick<Landmark, 'id' | 'name' | 'kind'> and type PublishedLandmark = Readonly<Landmark>. A draft is two types joined with &: everything optional, and name required.",
+            "type LandmarkDraft = Partial<Landmark> & Pick<Landmark, 'name'>. summarise returns { id: landmark.id, name: landmark.name, kind: landmark.kind }, and publish returns Object.freeze({ ...landmark })."
+          ]
+        },
+        {
+          "id": "18.2",
+          "title": "Mutable and Optional",
+          "dir": "exercises/ch18/e02-mutable-and-optional",
+          "edit": [
+            "records.ts"
+          ],
+          "check": "checks/ch18/e02-mutable-and-optional.test.ts",
+          "hints": [
+            "Mutable is a mapped type over keyof T with a minus sign in front of readonly. Optional needs K to be constrained to keyof T, and can be built from utility types you already have.",
+            "type Mutable<T> = { -readonly [K in keyof T]: T[K] }. For Optional, split T in two: the keys that stay as they are, Omit<T, K>, and the keys to loosen, Partial<Pick<T, K>>. Join the halves with &.",
+            "type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>. thaw returns { ...record }, and register returns { ...entry, id: entry.id ?? slug(entry.name) }."
+          ]
+        },
+        {
+          "id": "18.3",
+          "title": "What changed",
+          "dir": "exercises/ch18/e03-what-changed",
+          "edit": [
+            "changes.ts"
+          ],
+          "check": "checks/ch18/e03-what-changed.test.ts",
+          "hints": [
+            "Changes<T> is a mapped type: for each K in keyof T, an optional property whose type is an object with before and after, both of type T[K].",
+            "type Changes<T> = { [K in keyof T]?: { before: T[K]; after: T[K] } }. Then diff takes a type parameter: function diff<T extends object>(before: T, after: T): Changes<T>.",
+            "In diff: const changes: Changes<T> = {}. Then for (const key of keysOf(before)), if before[key] !== after[key], set changes[key] = { before: before[key], after: after[key] }. Return changes. The import of Landmark is no longer needed."
+          ]
+        },
+        {
+          "id": "18.4",
+          "title": "Seal: the misspelt Omit",
+          "dir": "exercises/ch18/e04-seal-misspelt-omit",
+          "edit": [
+            "corrections.ts"
+          ],
+          "check": "checks/ch18/e04-seal-misspelt-omit.test.ts",
+          "hints": [
+            "Read the keys given to Omit one letter at a time, next to Landmark's. Omit accepts any text as a key, so it has no way to tell you that one of them matches nothing.",
+            "A type parameter can be constrained to the keys of another: K extends keyof T. Wrap Omit in a type of your own that has that constraint.",
+            "export type StrictOmit<T, K extends keyof T> = Omit<T, K>. Then Correction = Partial<StrictOmit<Landmark, 'id' | 'elevaton'>> is an error that suggests 'elevation': correct the spelling."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 19,
+      "part": 3,
+      "title": "Conditional terrain",
+      "page": "part3/ch19-conditional-terrain",
+      "learn": "Conditional types, infer, distribution over unions and how to switch it off, never as the empty union, recursive types and their limits",
+      "review": "A conditional type that distributes over a union when it should not",
+      "exercises": [
+        {
+          "id": "19.1",
+          "title": "What is inside",
+          "dir": "exercises/ch19/e01-what-is-inside",
+          "edit": [
+            "inside.ts"
+          ],
+          "check": "checks/ch19/e01-what-is-inside.test.ts",
+          "hints": [
+            "A conditional type is a question: T extends Pattern ? Yes : No. Put infer E where the pattern has the part you want, and E is yours to use in the Yes branch.",
+            "type ElementOf<T> = T extends readonly (infer E)[] ? E : never, and type Resolved<T> = T extends Promise<infer V> ? V : T. A readonly array pattern matches ordinary arrays and tuples too.",
+            "typeof fetchSoundings is the function's type, ReturnType of that is a promise, Resolved of that is a list, and ElementOf of that is one record: type Sounding = ElementOf<Resolved<ReturnType<typeof fetchSoundings>>>. Fjord is ElementOf<typeof FJORDS>. Import both with import type. deepest is a loop that starts with nothing found and keeps a sounding whenever its depth is greater than that of the one it has."
+          ]
+        },
+        {
+          "id": "19.2",
+          "title": "Terrain of a kind",
+          "dir": "exercises/ch19/e02-terrain-of-a-kind",
+          "edit": [
+            "kinds.ts"
+          ],
+          "check": "checks/ch19/e02-terrain-of-a-kind.test.ts",
+          "hints": [
+            "A conditional type whose question is about a bare type parameter is asked of each member of a union separately. So ask each member: is your kind K? Keep it if so, and answer never if not.",
+            "type OfKind<T, K> = T extends { kind: K } ? T : never, and type TerrainOf<K extends Terrain['kind']> = Extract<Terrain, { kind: K }>. Terrain['kind'] is the union of the four kinds.",
+            "function only<K extends Terrain['kind']>(items: Terrain[], kind: K): TerrainOf<K>[] with the filter's result followed by as TerrainOf<K>[]. In highestPeak, loop over only(items, 'peak'), which is a Peak[], and keep the one with the greatest elevation."
+          ]
+        },
+        {
+          "id": "19.3",
+          "title": "Read-only, all the way down",
+          "dir": "exercises/ch19/e03-deep-readonly",
+          "edit": [
+            "freeze.ts"
+          ],
+          "check": "checks/ch19/e03-deep-readonly.test.ts",
+          "hints": [
+            "A type alias may use itself. DeepReadonly<T> is a mapped type with readonly, as in Chapter 18, whose properties are DeepReadonly<T[K]> instead of T[K]. A conditional type decides when to stop.",
+            "Three cases: T extends (...args: never[]) => unknown ? T : T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T. The function case comes first, because a function is an object too. Arrays need no case of their own: a mapped type over an array type gives an array type.",
+            "In deepFreeze: if (typeof value === 'object' && value !== null), call deepFreeze on each of Object.values(value), then Object.freeze(value). After the if, return value as DeepReadonly<T>."
+          ]
+        },
+        {
+          "id": "19.4",
+          "title": "Uncharted: paths",
+          "optional": true,
+          "dir": "exercises/ch19/e04-uncharted-paths",
+          "edit": [
+            "paths.ts",
+            "main.ts"
+          ],
+          "check": "checks/ch19/e04-uncharted-paths.test.ts",
+          "hints": [
+            "Start without recursion. { [K in keyof T & string]: K }[keyof T & string] is a mapped type indexed by all of its own keys, which gives the union of T's top-level keys. Each property of that mapped type can hold a bigger union: every path that starts with K.",
+            "For each key there are three cases, asked in this order. T[K] extends readonly unknown[]: only K. T[K] extends object: K, and also `${K}.${Paths<T[K]>}`. Anything else: only K.",
+            "type Paths<T> = { [K in keyof T & string]: T[K] extends readonly unknown[] ? K : T[K] extends object ? K | `${K}.${Paths<T[K]>}` : K }[keyof T & string]. Then tsc reports the path in main.ts that ends in eror: it should be error."
+          ]
+        },
+        {
+          "id": "19.5",
+          "title": "Seal: the signal",
+          "dir": "exercises/ch19/e05-seal-signal",
+          "edit": [
+            "signal.ts",
+            "main.ts"
+          ],
+          "check": "checks/ch19/e05-seal-signal.test.ts",
+          "hints": [
+            "Work out Listener<Peak | Lake> by hand. The question T extends undefined is asked of Peak and of Lake separately, and the two answers are joined with |. What does a union of two function types accept?",
+            "To ask about T as a whole, wrap both sides of the question in a one-item tuple, so that T is no longer a bare type parameter: [T] extends [undefined] ? … : ….",
+            "type Listener<T> = [T] extends [undefined] ? () => void : (payload: T) => void. In main.ts, take the parameter as (item) and narrow on item.kind: a peak prints its elevation as before, and a lake prints `${item.name}: ${item.area} km²`."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 20,
+      "part": 3,
+      "title": "Naming the places",
+      "page": "part3/ch20-naming-places",
+      "learn": "Template literal types and the string manipulation types, infer inside a template, key remapping with as, and branded types for units and ids",
+      "review": "A conversion that relabels feet as metres without converting them",
+      "exercises": [
+        {
+          "id": "20.1",
+          "title": "Sheet references",
+          "dir": "exercises/ch20/e01-sheet-refs",
+          "edit": [
+            "src/sheets.ts"
+          ],
+          "check": "checks/ch20/e01-sheet-refs.test.ts",
+          "run": "src/main.ts",
+          "hints": [
+            "A template literal type with a union in each placeholder is the union of every combination: seven columns and four rows make 28 strings. Row can stay a union of numbers, because a number in a placeholder is written out as text.",
+            "type SheetRef = `${Column}${Row}`. To take one apart, match it against a pattern with infer where the unknown part is: R extends `${infer C}${Row}` ? C : never gives the column.",
+            "RowOf is R extends `${Column}${infer N extends number}` ? N : never: without `extends number`, N is the text '4'. parseSheetRef(ref: SheetRef): { column: Column; row: Row } returns { column: ref[0] as Column, row: Number(ref[1]) as Row }."
+          ]
+        },
+        {
+          "id": "20.2",
+          "title": "Event names",
+          "dir": "exercises/ch20/e02-event-names",
+          "edit": [
+            "src/events.ts"
+          ],
+          "check": "checks/ch20/e02-event-names.test.ts",
+          "run": "src/main.ts",
+          "hints": [
+            "Action is a union of two string literals, and AtlasEvent is a template literal type with Kind before the colon and Action after it.",
+            "A template literal type can have a type parameter in a placeholder: on<K extends Kind>(event: `${K}:${Action}`, …). When you call on('peak:added', …), the compiler works out that K is 'peak'.",
+            "export function on<K extends Kind>(event: `${K}:${Action}`, handler: (landmark: Extract<Landmark, { kind: K }>) => void): void. emit needs no change of its own: its first parameter is already an Action, which is now the union of the two."
+          ]
+        },
+        {
+          "id": "20.3",
+          "title": "Getters",
+          "dir": "exercises/ch20/e03-getters",
+          "edit": [
+            "src/getters.ts"
+          ],
+          "check": "checks/ch20/e03-getters.test.ts",
+          "run": "src/main.ts",
+          "hints": [
+            "Start from the mapped type that changes nothing, { [K in keyof T]: T[K] }, then change the value to a function that returns T[K].",
+            "An `as` clause after the key renames it: [K in keyof T as `get${Capitalize<K>}`]. Capitalize needs a string, and keyof T might be a number or a symbol.",
+            "export type Getters<T> = { [K in keyof T & string as `get${Capitalize<K>}`]: () => T[K] }. The intersection with string drops the keys that are not text."
+          ]
+        },
+        {
+          "id": "20.4",
+          "title": "Metres and feet",
+          "dir": "exercises/ch20/e04-units",
+          "edit": [
+            "src/units.ts",
+            "src/main.ts"
+          ],
+          "check": "checks/ch20/e04-units.test.ts",
+          "run": "src/main.ts",
+          "hints": [
+            "Two aliases for number are the same type. Intersect each with an object type that has a property the other one lacks, or has with a different literal type: number & { readonly __unit: 'metres' }.",
+            "A plain number is not assignable to a brand, so each constructor needs a cast: return value as Metres. Arithmetic on brands gives a plain number, so feetToMetres and climb pass their results through metres().",
+            "feetToMetres returns metres(height * 0.3048), and climb returns metres(to - from). tsc then rejects climb(fellmouth, corrin) in main.ts: import feetToMetres there and write climb(fellmouth, feetToMetres(corrin))."
+          ]
+        },
+        {
+          "id": "20.5",
+          "title": "Seal: the relabelled feet",
+          "dir": "exercises/ch20/e05-seal-relabelled-feet",
+          "edit": [
+            "src/heights.ts"
+          ],
+          "check": "checks/ch20/e05-seal-relabelled-feet.test.ts",
+          "hints": [
+            "Follow the number 9560 through toMetres. What comes out, and what unit does its type say it has?",
+            "metres() takes any number, and a Feet is still a number. So metres(height) compiles, and it changes the brand without doing any arithmetic.",
+            "The conversion is the multiplication: return metres(height * 0.3048)."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 21,
+      "part": 3,
+      "title": "Borrowed maps",
+      "page": "part3/ch21-borrowed-maps",
+      "learn": "Declaration files, where a package's types come from, declare, ambient and wildcard modules, module augmentation, declare global and skipLibCheck",
+      "review": "A hand-written declaration that promises a default export the library does not have",
+      "exercises": [
+        {
+          "id": "21.1",
+          "title": "A declaration for the old survey",
+          "dir": "exercises/ch21/e01-old-survey",
+          "edit": [
+            "old-survey.d.ts",
+            "old-survey.js"
+          ],
+          "check": "checks/ch21/e01-old-survey.test.ts",
+          "hints": [
+            "A declaration file for a module looks like the module with the bodies and values taken out: export const name: type, and export function name(parameters): type, ending where the body would begin.",
+            "heightOf looks the id up in an object, so an id that is not there gives undefined: its return type is number | undefined. An optional parameter is written options?: { … }, and an optional property unit?: 'm' | 'ft'.",
+            "export const datum: string, then export function heightOf(id: string): number | undefined, then export function describe(landmark: { name: string; elevation: number }, options?: { unit?: 'm' | 'ft' }): string."
+          ]
+        },
+        {
+          "id": "21.2",
+          "title": "An untyped package",
+          "dir": "exercises/ch21/e02-untyped-package",
+          "edit": [
+            "types/chainage.d.ts",
+            "vendor/chainage/index.js"
+          ],
+          "check": "checks/ch21/e02-untyped-package.test.ts",
+          "run": "src/main.ts",
+          "hints": [
+            "declare module '#chainage' with nothing after it makes every import any. Give it a body in braces, and inside the braces write exports as you would in a declaration file for a module.",
+            "Inside the braces: export interface Measurement { … }, export const CHAIN: number, and one export function for each function the package sets on exports. No bodies.",
+            "export function toMetres(chains: number): number and export function parse(text: string): Measurement | null. The null matters: the JavaScript returns it when the text does not match."
+          ]
+        },
+        {
+          "id": "21.3",
+          "title": "The symbols plugin",
+          "dir": "exercises/ch21/e03-plugin-symbols",
+          "edit": [
+            "symbols.ts"
+          ],
+          "check": "checks/ch21/e03-plugin-symbols.test.ts",
+          "hints": [
+            "Two interfaces with the same name in the same scope merge into one. declare module './atlas.ts' { … } opens the scope of that module from another file.",
+            "The block goes at the top level of symbols.ts, after the import. Inside it, declare interface Landmark again with only the new property: the compiler adds it to the one in atlas.ts.",
+            "declare module './atlas.ts' { interface Landmark { symbol?: string } }"
+          ]
+        },
+        {
+          "id": "21.4",
+          "title": "A global constant",
+          "dir": "exercises/ch21/e04-global-edition",
+          "edit": [
+            "globals.d.ts"
+          ],
+          "check": "checks/ch21/e04-global-edition.test.ts",
+          "hints": [
+            "A file with a top-level import or export is a module, and what a module declares belongs to that module. Before the import was added, this file was a script, and its declarations were global.",
+            "Inside a module, declare global { … } is a block whose declarations go into the global scope. Inside the block the word declare is not repeated.",
+            "Keep the import, and replace the last line with: declare global { const ATLAS_EDITION: Edition }"
+          ]
+        },
+        {
+          "id": "21.5",
+          "title": "Seal: the default export",
+          "dir": "exercises/ch21/e05-seal-default-export",
+          "edit": [
+            "types/soundings.d.ts",
+            "src/chart.ts",
+            "vendor/soundings/index.js"
+          ],
+          "check": "checks/ch21/e05-seal-default-export.test.ts",
+          "run": "src/chart.ts",
+          "hints": [
+            "Run it: npm run field 21.5. The error says toMetres is not a function. Print it, with console.log(toMetres) in src/chart.ts, to see what the import really brought in.",
+            "The library sets exports.toMetres and exports.toFathoms. Importing a CommonJS module's default gives you the whole exports object, and no property of that object is called default.",
+            "In types/soundings.d.ts, remove the word default: export function toMetres(fathoms: number): number. tsc then rejects the call in src/chart.ts, where the import becomes import { toMetres } from '#soundings'."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 22,
+      "part": 3,
+      "title": "Customs at the border",
+      "page": "part3/ch22-customs",
+      "learn": "unknown at the borders of a program, narrowing by hand, type guards and assertion functions, satisfies, schemas with Zod, and the ways to lie to the compiler",
+      "review": "A type guard that checks less than it promises",
+      "exercises": [
+        {
+          "id": "22.1",
+          "title": "Readings at the border",
+          "dir": "exercises/ch22/e01-assert-reading",
+          "edit": [
+            "src/readings.ts",
+            "src/main.ts"
+          ],
+          "check": "checks/ch22/e01-assert-reading.test.ts",
+          "run": "src/main.ts",
+          "hints": [
+            "The return type of an assertion function is asserts value is Reading, where void is now. The body returns nothing: it throws when the value is not a Reading, and reaching the end is the assertion.",
+            "First settle that value is an object and not null, and throw if it is not. After that, const { station, elevation, unit } = value as Record<string, unknown> gives three unknown values to test one at a time.",
+            "For each property, one if that throws: if (typeof elevation !== 'number' || !Number.isFinite(elevation)) throw new TypeError(`reading.elevation should be a number, and it is ${JSON.stringify(elevation)}`). The unit test is unit !== 'm' && unit !== 'ft'."
+          ]
+        },
+        {
+          "id": "22.2",
+          "title": "The import schema",
+          "dir": "exercises/ch22/e02-import-schema",
+          "edit": [
+            "src/import.ts",
+            "data/northern-sounds.json",
+            "src/main.ts"
+          ],
+          "check": "checks/ch22/e02-import-schema.test.ts",
+          "run": "src/main.ts",
+          "hints": [
+            "The schema is z.object({ … }) with one entry for each property: z.string(), z.number(), z.enum([...]) for the kinds, and z.string().optional() for surveyed.",
+            "JSON.parse throws on text that is not JSON, so it goes inside try and catch. Then check Array.isArray, and call LandmarkSchema.safeParse on each record in turn: it returns a result and never throws.",
+            "When result.success is true, push result.data. Otherwise, for each issue of result.error.issues, push `Record ${index + 1}: ${issue.path.join('.')}: ${issue.message}`."
+          ]
+        },
+        {
+          "id": "22.3",
+          "title": "No more casts",
+          "dir": "exercises/ch22/e03-no-more-casts",
+          "edit": [
+            "src/stations.ts",
+            "src/main.ts"
+          ],
+          "check": "checks/ch22/e03-no-more-casts.test.ts",
+          "run": "src/main.ts",
+          "hints": [
+            "Take each function in turn and ask what the cast claims. Then write the test that would make the claim true, and throw when the test fails. Give JSON.parse's result the type unknown, so that the compiler asks for the test.",
+            "A guard isStation(value: unknown): value is Station and data.every(isStation) narrow an array to Station[]. find returns Station | undefined: an if on undefined that throws does the work of the exclamation mark, honestly.",
+            "For the port: const text = env.GAUGE_PORT, throw if it is undefined, then const port = Number(text), and throw unless Number.isInteger(port) && port >= 1 && port <= 65535. Put GAUGE_PORT in both messages."
+          ]
+        },
+        {
+          "id": "22.4",
+          "title": "Seal: the short guard",
+          "dir": "exercises/ch22/e04-seal-short-guard",
+          "edit": [
+            "src/landmarks.ts",
+            "src/main.ts"
+          ],
+          "check": "checks/ch22/e04-seal-short-guard.test.ts",
+          "run": "src/main.ts",
+          "hints": [
+            "Run it: npm run field 22.4. Three landmarks came through, and one of them is not a Landmark. Compare what isLandmark tests with what the interface lists.",
+            "The guard tests that the value is an object with a name. Its return type promises a name that is a string, a kind that is one of five, and an elevation that is a number. The compiler believes the return type and does not read the body.",
+            "After 'name' in value, add typeof value.name === 'string', then the same pair for elevation with 'number', and for kind a test against the five strings: 'kind' in value && kinds.includes(value.kind), with const kinds: readonly unknown[] = ['peak', 'pass', 'lake', 'coast', 'settlement']."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 23,
+      "part": 4,
+      "title": "The full survey",
+      "page": "part4/ch23-full-survey",
+      "learn": "What strict switches on, flag by flag, the stricter flags beyond it (noUncheckedIndexedAccess, exactOptionalPropertyTypes), and migrating a codebase in stages",
+      "review": "A non-null assertion that turns a compile error into a crash",
+      "exercises": [
+        {
+          "id": "23.1",
+          "title": "The unchecked index",
+          "dir": "exercises/ch23/e01-unchecked-index",
+          "edit": [
+            "tsconfig.json",
+            "src/summary.ts"
+          ],
+          "check": "checks/ch23/e01-unchecked-index.test.ts",
+          "hints": [
+            "\"noUncheckedIndexedAccess\": true goes in compilerOptions. Then every list[0], record[key] and word[0] is `T | undefined`, and tsc reports each place that uses one as if it were always there.",
+            "Each function needs a different answer. highest: let the undefined out, by changing the return type to Landmark | undefined. elevationOf: read the value into a const, and throw a RangeError if it is undefined. steepest: a for...of loop never produces a missing element. initials: word[0] is undefined for an empty word.",
+            "elevationOf: const height = heights[id]; if (height === undefined) throw new RangeError(`No elevation is recorded for \"${id}\"`); return height. steepest: let most = 0; for (const leg of legs) if (leg > most) most = leg. initials: word[0]?.toUpperCase() ?? ''. Compare with undefined rather than testing truthiness: an elevation of 0 is recorded."
+          ]
+        },
+        {
+          "id": "23.2",
+          "title": "Missing is not undefined",
+          "dir": "exercises/ch23/e02-missing-or-undefined",
+          "edit": [
+            "src/landmarks.ts"
+          ],
+          "check": "checks/ch23/e02-missing-or-undefined.test.ts",
+          "hints": [
+            "Under exactOptionalPropertyTypes, `elevation?: number` means the property is a number or is not there. tsc's message suggests adding undefined to the type; here that would give up the rule the Guild wants. Build the objects without the property instead.",
+            "fromLedger: start with { id: row.id, name: row.name } typed as Landmark, and assign elevation only when the row has one. unmeasured: a copy without one property is what destructuring with a rest element gives you.",
+            "fromLedger: const landmark: Landmark = { id: row.id, name: row.name }; if (row.elevation !== undefined) landmark.elevation = row.elevation; return landmark. unmeasured: const { elevation: _struckOut, ...rest } = landmark; return rest."
+          ]
+        },
+        {
+          "id": "23.3",
+          "title": "A migration in stages",
+          "dir": "exercises/ch23/e03-staged-migration",
+          "edit": [
+            "tsconfig.json",
+            "src/units.js",
+            "src/archive.ts",
+            "src/main.ts"
+          ],
+          "check": "checks/ch23/e03-staged-migration.test.ts",
+          "run": "src/main.ts",
+          "remove": [
+            "src/units.js"
+          ],
+          "hints": [
+            "Follow the four stages in tsconfig.json in order, and run npx tsc -p exercises/ch23/e03-staged-migration after each one. Stage 1 is a rename and four annotations: feetToMetres(feet: number): number, and the same for chainsToKm. The imports in archive.ts and main.ts then name './units.ts'.",
+            "Stage 2: export type Sketch = { id: string; name: string; heightFeet: number | null }, then sketches: Sketch[], findSketch(id: string), elevation(id: string), line(sketch: Sketch) and baseline(chains: number). Stage 3 reports one line of elevation twice: sketch may be undefined, and sketch.heightFeet may be null.",
+            "elevation(id: string): number | undefined, with: if (sketch === undefined || sketch.heightFeet === null) return undefined, before the arithmetic. In line: const metres = elevation(sketch.id); if (metres === undefined) return `${sketch.name}: no height recorded`. Then tsconfig.json: \"strict\": true, \"noUncheckedIndexedAccess\": true and \"exactOptionalPropertyTypes\": true, without noImplicitAny and strictNullChecks, which strict includes."
+          ]
+        },
+        {
+          "id": "23.4",
+          "title": "Seal: the silenced index",
+          "dir": "exercises/ch23/e04-seal-silenced-index",
+          "edit": [
+            "src/soundings.ts"
+          ],
+          "check": "checks/ch23/e04-seal-silenced-index.test.ts",
+          "hints": [
+            "Call reportLine with a station that has no soundings. What is here[0] then, and what did the ! tell tsc about it?",
+            "The ! is erased with the rest of the types: it checks nothing when the code runs. Take it away and tsc asks the question again: here[0] is Sounding | undefined. Answer it with an if.",
+            "const deepest = here[0]; if (deepest === undefined) return `${station}: no soundings`; return `${station}: ${deepest.depth} m (deepest of ${here.length})`."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 24,
+      "part": 4,
+      "title": "Expeditions in parallel",
+      "page": "part4/ch24-expeditions-in-parallel",
+      "learn": "Typing promises and async functions, Awaited, Promise.all and allSettled, what tsc misses when an await is forgotten, unknown in catch, results instead of exceptions, and async iterators and generators",
+      "review": "A return without await that lets a rejection escape its try",
+      "exercises": [
+        {
+          "id": "24.1",
+          "title": "Gather",
+          "dir": "exercises/ch24/e01-gather",
+          "edit": [
+            "src/briefing.ts"
+          ],
+          "check": "checks/ch24/e01-gather.test.ts",
+          "run": "src/main.ts",
+          "hints": [
+            "Calling an async function starts it. The three lookups run at the same time if all three have been called before the first await, and Promise.all waits for them together.",
+            "Promise.all([findLandmark(id), weatherAt(id), legsTo(id)]) resolves to a tuple, [Landmark, Weather, number[]], because the array literal is passed straight in. Put the array in a variable first and it becomes an array of a union.",
+            "export async function gather(id: string): Promise<[Landmark, Weather, number[]]> { return await Promise.all([findLandmark(id), weatherAt(id), legsTo(id)]) }, with Landmark and Weather imported as types from './scouts.ts'. Then export type Briefing = Awaited<ReturnType<typeof gather>>."
+          ]
+        },
+        {
+          "id": "24.2",
+          "title": "Roll call",
+          "dir": "exercises/ch24/e02-roll-call",
+          "edit": [
+            "src/roll-call.ts"
+          ],
+          "check": "checks/ch24/e02-roll-call.test.ts",
+          "run": "src/main.ts",
+          "hints": [
+            "Promise.allSettled takes the same array of promises as Promise.all, waits for every one of them, and never rejects. Each result says how its promise ended.",
+            "A result is { status: 'fulfilled', value } or { status: 'rejected', reason }, in the order of the promises. Loop over results.entries() to have the index too, so that a failure can name stations[index]. Inside if (result.status === 'fulfilled'), result.value is a number.",
+            "In the else branch: const reason: unknown = result.reason, then reason instanceof Error ? reason.message : String(reason), and push `${stations[index]}: ${message}` onto failures. No try or catch is needed any more."
+          ]
+        },
+        {
+          "id": "24.3",
+          "title": "Results, not exceptions",
+          "dir": "exercises/ch24/e03-try-scout",
+          "edit": [
+            "src/result.ts"
+          ],
+          "check": "checks/ch24/e03-try-scout.test.ts",
+          "run": "src/main.ts",
+          "hints": [
+            "Result is a discriminated union with ok as the discriminant: export type Result<T, E = Error> = { ok: true; value: T } | { ok: false; error: E }. A caller then has to test ok before tsc lets it read value.",
+            "tryScout needs two type parameters: one for the scout's arguments, as a tuple, and one for what its promise holds. function tryScout<A extends unknown[], T>(scout: (...args: A) => Promise<T>): (...args: A) => Promise<Result<T>>.",
+            "Inside: return async (...args) => { try { return { ok: true, value: await scout(...args) } } catch (thrown) { return { ok: false, error: thrown instanceof Error ? thrown : new Error(String(thrown)) } } }. The await inside the try matters: without it the rejection would not be caught there."
+          ]
+        },
+        {
+          "id": "24.4",
+          "title": "A page at a time",
+          "dir": "exercises/ch24/e04-archive-pages",
+          "edit": [
+            "src/readings.ts"
+          ],
+          "check": "checks/ch24/e04-archive-pages.test.ts",
+          "run": "src/main.ts",
+          "hints": [
+            "An async generator is written async function* and returns AsyncGenerator<Reading>. Each yield hands over one reading and pauses the function there until the consumer asks for the next one, so the loop that fetches pages can stay as it is.",
+            "In allReadings, drop the `all` array: after const { readings, next } = await fetchPage(page), write yield* readings (or a for...of that yields each one), then page = next. The consumers take readings: AsyncIterable<Reading> and loop with for await (const reading of readings).",
+            "firstDeeperThan: for await (const reading of readings) { if (reading.depth > depth) return reading } and then return undefined. Returning from inside the loop closes the generator, so it never fetches another page. deepest keeps its loop and changes `for` to `for await`."
+          ]
+        },
+        {
+          "id": "24.5",
+          "title": "Seal: the return that left early",
+          "dir": "exercises/ch24/e05-seal-return-in-try",
+          "edit": [
+            "src/night-report.ts"
+          ],
+          "check": "checks/ch24/e05-seal-return-in-try.test.ts",
+          "run": "src/main.ts",
+          "hints": [
+            "Run npm run field 24.5 and read the stack trace. readingsOrNone is not in it. Where was that function when the relay's promise rejected?",
+            "return fetchReadings(station) hands the pending promise to the caller and leaves the try block at once. The rejection happens later, in a promise that nothing inside the try is waiting for.",
+            "return await fetchReadings(station). The await keeps the function inside the try until the promise settles, and a rejection is thrown there, where the catch can see it."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 25,
+      "part": 4,
+      "title": "Checking the survey",
+      "page": "part4/ch25-checking-the-survey",
+      "learn": "Testing TypeScript with Vitest, tests that fail when the code is wrong, async tests and fakes, and type-level tests with expectTypeOf and @ts-expect-error",
+      "review": "A test that passes whatever the code does",
+      "exercises": [
+        {
+          "id": "25.1",
+          "title": "The first tests",
+          "dir": "exercises/ch25/e01-first-tests",
+          "edit": [
+            "src/geo.test.ts"
+          ],
+          "check": "checks/ch25/e01-first-tests.test.ts",
+          "hints": [
+            "For each broken version, find an input where the right answer and the wrong answer differ. feet(0) is 0 however feet rounds, and a 3-4-5 triangle is 5 km however distance rounds.",
+            "feet(2) is 6.56 ft, which is 7 to the nearest foot and 6 rounded down. feet(2914) is 9560 with 3.28084 and 9558 with 3.28. Two points that differ both east and north show the hypotenuse; a distance with a fraction shows the rounding.",
+            "expect(feet(2)).toBe(7), expect(feet(2914)).toBe(9560), expect(distance({ east: 0, north: 0 }, { east: 3, north: 4 })).toBe(5), and expect(distance({ east: 12, north: 48.5 }, { east: 86.2, north: 61 })).toBeCloseTo(75.25, 1)."
+          ]
+        },
+        {
+          "id": "25.2",
+          "title": "The error cases",
+          "dir": "exercises/ch25/e02-error-cases",
+          "edit": [
+            "src/grid-ref.test.ts"
+          ],
+          "check": "checks/ch25/e02-error-cases.test.ts",
+          "hints": [
+            "To test that a call throws, give expect a function that makes the call: expect(() => parseGridRef('Mount Corrin')).toThrow(SyntaxError). Calling parseGridRef directly inside expect(…) would throw before expect could see it.",
+            "toThrow() accepts any error, and toThrow(RangeError) checks its class. Test both sides of each edge: '200E 100N' is on the grid, '200.1E 50N' and '50E 100.1N' are off it. For the happy path use different numbers for east and north, so that a swap shows.",
+            "it.each([['a place name', 'Mount Corrin'], ['something after it', '86.2E 61.0N, near the summit']])('rejects %s as a SyntaxError', (_what, text) => { expect(() => parseGridRef(text)).toThrow(SyntaxError) }), and the same shape with RangeError for '200.1E 50N' and '50E 100.1N'. Then expect(parseGridRef('200E 100N')).toEqual({ east: 200, north: 100 }) and expect(parseGridRef('86.2E 61.0N')).toEqual({ east: 86.2, north: 61 })."
+          ]
+        },
+        {
+          "id": "25.3",
+          "title": "Tests for types",
+          "dir": "exercises/ch25/e03-type-tests",
+          "edit": [
+            "src/atlas.test.ts"
+          ],
+          "check": "checks/ch25/e03-type-tests.test.ts",
+          "hints": [
+            "import { expectTypeOf } from 'vitest'. expectTypeOf(value).toEqualTypeOf<Type>() compiles only if the value's type is exactly Type. It does nothing when the test runs: tsc is what checks it, so run npx tsc -p exercises/ch25/e03-type-tests.",
+            "expectTypeOf(pluck(landmarks, 'elevation')).toEqualTypeOf<number[]>() and expectTypeOf(indexById(landmarks)).toEqualTypeOf<Map<string, Landmark>>(). For the key that must not compile: // @ts-expect-error on the line above pluck(landmarks, 'height').",
+            "For the guard at run time: expect(isLandmark({ id: 'sedge', name: 'Lake Sedge', elevation: 312 })).toBe(true), and toBe(false) for null, for 'Mount Corrin', and for { id: 'sedge', name: 'Lake Sedge', elevation: '312' }. In the types: const value: unknown = JSON.parse('…'); if (isLandmark(value)) { expectTypeOf(value).toEqualTypeOf<Landmark>() }."
+          ]
+        },
+        {
+          "id": "25.4",
+          "title": "Seal: the test that cannot fail",
+          "dir": "exercises/ch25/e04-seal-always-green",
+          "edit": [
+            "src/archive.test.ts"
+          ],
+          "check": "checks/ch25/e04-seal-always-green.test.ts",
+          "hints": [
+            "Read the second test as if findLandmark('atlantis') did not throw. Which lines run, and how many expectations?",
+            "A test passes unless something in it throws. If the awaited call succeeds, the catch block is skipped, no expect runs, and the test is green. The test has to fail when nothing is thrown.",
+            "Replace the try and catch with await expect(findLandmark('atlantis')).rejects.toThrow(RangeError) and await expect(findLandmark('atlantis')).rejects.toThrow('atlantis'). Keep the awaits: Vitest fails a .rejects assertion that is not awaited. (Keeping the try and adding expect.assertions(2) as the first line of the test also works.)"
+          ]
+        }
+      ]
+    },
+    {
+      "n": 26,
+      "part": 4,
+      "title": "Publishing the atlas",
+      "page": "part4/ch26-publishing",
+      "learn": "Emitting JavaScript and declaration files, rootDir and outDir, a build config, the exports map, checking a package as its consumers will, and project references",
+      "review": "An exports map that points at TypeScript source the package does not ship",
+      "exercises": [
+        {
+          "id": "26.1",
+          "title": "The build config",
+          "dir": "exercises/ch26/e01-build-config",
+          "edit": [
+            "tsconfig.build.json"
+          ],
+          "check": "checks/ch26/e01-build-config.test.ts",
+          "hints": [
+            "The config extends tsconfig.json, so it inherits \"noEmit\": true. Switch that off first, send the output to dist with outDir, and run the build: tsc tells you what else it wants.",
+            "rootDir: \"src\" turns src/index.ts into dist/index.js rather than dist/src/index.js. declaration, declarationMap and sourceMap add the .d.ts files and the two kinds of map. rewriteRelativeImportExtensions turns './geo.ts' into './geo.js' in the JavaScript, and is what lets .ts imports be emitted at all.",
+            "In compilerOptions: \"noEmit\": false, \"rootDir\": \"src\", \"outDir\": \"dist\", \"declaration\": true, \"declarationMap\": true, \"sourceMap\": true, \"rewriteRelativeImportExtensions\": true. Beside compilerOptions: \"exclude\": [\"src/**/*.test.ts\"]."
+          ]
+        },
+        {
+          "id": "26.2",
+          "title": "The exports map",
+          "dir": "exercises/ch26/e02-exports-map",
+          "edit": [
+            "package.json",
+            "src/index.ts"
+          ],
+          "brief": "src/index.ts",
+          "check": "checks/ch26/e02-exports-map.test.ts",
+          "hints": [
+            "Two fields are missing from package.json. \"files\" lists what npm publishes: the dist folder. \"exports\" lists what may be imported: \".\" for the package's own name and \"./units\" for the subpath.",
+            "Each entry of \"exports\" is an object of conditions, tried in the order written: \"types\" for tsc, pointing at a .d.ts file in dist, and then \"default\" for everything that runs the code, pointing at the .js file beside it. Use \"default\" rather than \"import\", so that require finds it too.",
+            "\"files\": [\"dist\"], and \"exports\": { \".\": { \"types\": \"./dist/index.d.ts\", \"default\": \"./dist/index.js\" }, \"./units\": { \"types\": \"./dist/units.d.ts\", \"default\": \"./dist/units.js\" } }. Paths in exports start with ./ and nothing else in dist is listed, so nothing else can be imported."
+          ]
+        },
+        {
+          "id": "26.3",
+          "title": "Two projects, one build",
+          "dir": "exercises/ch26/e03-two-projects",
+          "edit": [
+            "tsconfig.json",
+            "src/atlas/tsconfig.json",
+            "tsconfig.base.json"
+          ],
+          "check": "checks/ch26/e03-two-projects.test.ts",
+          "run": "src/atlas/main.ts",
+          "hints": [
+            "Three small edits in three files: the comment in tsconfig.json lists them. Run npx tsc -b exercises/ch26/e03-two-projects after each one. If tsc asks for rootDir to be set, do not set it: atlas is compiling the units source itself, because it does not reference the units project yet.",
+            "\"composite\": true goes in tsconfig.base.json, which both projects extend. \"references\" is a list of objects with a path, beside compilerOptions, and each path is a folder with a tsconfig.json in it, relative to the config that names it.",
+            "tsconfig.base.json: add \"composite\": true to compilerOptions. src/atlas/tsconfig.json: add \"references\": [{ \"path\": \"../units\" }]. The root tsconfig.json: \"references\": [{ \"path\": \"./src/units\" }, { \"path\": \"./src/atlas\" }]."
+          ]
+        },
+        {
+          "id": "26.4",
+          "title": "Seal: the package that worked at home",
+          "dir": "exercises/ch26/e04-seal-source-exports",
+          "edit": [
+            "package.json",
+            "src/index.ts"
+          ],
+          "brief": "src/index.ts",
+          "check": "checks/ch26/e04-seal-source-exports.test.ts",
+          "hints": [
+            "Compare two lists: what \"files\" says the package ships, and where \"exports\" sends an import of '@guild/soundings'. Run npm run build && npm pack --dry-run in the exercise folder to see the first list.",
+            "The package ships dist, and exports points into src. Shipping src as well would not help: Node refuses to strip types from files under node_modules. A published package exports the JavaScript that the build wrote.",
+            "Replace the \".\" entry with conditions that point into dist: \".\": { \"types\": \"./dist/index.d.ts\", \"default\": \"./dist/index.js\" }. Leave \"files\" as [\"dist\"]."
+          ]
+        }
+      ]
+    },
+    {
+      "n": 27,
+      "part": 4,
+      "title": "The atlas room",
+      "page": "part4/ch27-atlas-room",
+      "learn": "The DOM's types and the lib option, querySelector and what it can promise, typed events, building elements safely, and a map viewer run with Vite and tested with jsdom",
+      "review": "A query result cast to an element type that the page does not have",
+      "exercises": [
+        {
+          "id": "27.1",
+          "title": "Kilometres to pixels",
+          "dir": "exercises/ch27/e01-kilometres-to-pixels",
+          "edit": [
+            "src/scale.ts"
+          ],
+          "check": "checks/ch27/e01-kilometres-to-pixels.test.ts",
+          "hints": [
+            "boundsOf needs the smallest and largest east and north among the points, and an early return for an empty list. toPixels needs three numbers before it can place anything: the scale, and how far the map is from the left and from the top of the picture.",
+            "The scale is the smaller of size.width divided by the bounds' width in kilometres and size.height divided by their height. The spare room on each side is half of what the map leaves unused: (size.width - kmWide * scale) / 2, and the same for the height.",
+            "x is left + (point.east - bounds.west) * scale. y is top + (bounds.north - point.north) * scale: measured down from the northern edge, because pixel y grows downwards. In boundsOf, Math.min(...points.map((point) => point.east)) - margin gives the west side, and the other three follow."
+          ]
+        },
+        {
+          "id": "27.2",
+          "title": "The landmark list",
+          "dir": "exercises/ch27/e02-landmark-list",
+          "edit": [
+            "src/list.ts"
+          ],
+          "check": "checks/ch27/e02-landmark-list.test.ts",
+          "hints": [
+            "document.createElement('ul') gives an HTMLUListElement, and createElement('li') an HTMLLIElement. Build the whole list before it goes into the container, and put it there with one call that replaces what the container held.",
+            "For each landmark: an li, with item.dataset.id set to the id; a strong whose textContent is the name; then item.append(strong, text), where the text is a template literal. append takes strings as well as elements, and a string given to append is text, never HTML.",
+            "container.replaceChildren(list) swaps everything in the container for the list. For an empty array, build a p instead, with className 'empty' and textContent 'No landmarks to show.', give that to replaceChildren, and return."
+          ]
+        },
+        {
+          "id": "27.3",
+          "title": "A typed filter",
+          "dir": "exercises/ch27/e03-typed-filter",
+          "edit": [
+            "src/filter.ts"
+          ],
+          "check": "checks/ch27/e03-typed-filter.test.ts",
+          "hints": [
+            "Start with the signatures: isFilter(value: string): value is Filter, and wireFilter(select: HTMLSelectElement, onChange: (filter: Filter) => void): void. tsc then tells you what the bodies still owe.",
+            "isFilter is true for 'all' and for any member of KINDS. KINDS.includes(value) is rejected, because value is a string and includes wants a Kind; KINDS.some((kind) => kind === value) asks the same question and compiles.",
+            "In wireFilter: select.addEventListener('change', () => { const value = select.value; if (isFilter(value)) onChange(value) }). The listener uses the select parameter, which is the event's currentTarget with its real type. Inside the if, value has the type Filter, so no cast is needed."
+          ]
+        },
+        {
+          "id": "27.4",
+          "title": "Seal: the canvas that was not there",
+          "dir": "exercises/ch27/e04-seal-cast-canvas",
+          "edit": [
+            "src/relief.ts"
+          ],
+          "check": "checks/ch27/e04-seal-cast-canvas.test.ts",
+          "hints": [
+            "querySelector('#map') has the type Element | null, and that is the truth: tsc cannot read the page. The cast replaces the truth with a hope. What can find out, while the code runs, whether the element is a canvas?",
+            "canvas instanceof HTMLCanvasElement is checked at run time, and it narrows: inside the test, tsc knows the type without being told. It is false for null as well, so one test covers the missing element and the wrong element.",
+            "const canvas = document.querySelector('#map'), then: if (!(canvas instanceof HTMLCanvasElement)) throw new Error(`The relief layer needs #map to be a <canvas>, and it is ${canvas ? `a <${canvas.localName}>` : 'missing'}.`). After the if, canvas is an HTMLCanvasElement and the rest of the function is unchanged."
+          ]
+        }
+      ]
+    }
+  ]
+}

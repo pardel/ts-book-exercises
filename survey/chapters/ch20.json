@@ -1,0 +1,74 @@
+{
+  "n": 20,
+  "part": 3,
+  "title": "Naming the places",
+  "page": "part3/ch20-naming-places",
+  "learn": "Template literal types and the string manipulation types, infer inside a template, key remapping with as, and branded types for units and ids",
+  "review": "A conversion that relabels feet as metres without converting them",
+  "exercises": [
+    {
+      "id": "20.1",
+      "title": "Sheet references",
+      "dir": "exercises/ch20/e01-sheet-refs",
+      "edit": ["src/sheets.ts"],
+      "check": "checks/ch20/e01-sheet-refs.test.ts",
+      "run": "src/main.ts",
+      "hints": [
+        "A template literal type with a union in each placeholder is the union of every combination: seven columns and four rows make 28 strings. Row can stay a union of numbers, because a number in a placeholder is written out as text.",
+        "type SheetRef = `${Column}${Row}`. To take one apart, match it against a pattern with infer where the unknown part is: R extends `${infer C}${Row}` ? C : never gives the column.",
+        "RowOf is R extends `${Column}${infer N extends number}` ? N : never: without `extends number`, N is the text '4'. parseSheetRef(ref: SheetRef): { column: Column; row: Row } returns { column: ref[0] as Column, row: Number(ref[1]) as Row }."
+      ]
+    },
+    {
+      "id": "20.2",
+      "title": "Event names",
+      "dir": "exercises/ch20/e02-event-names",
+      "edit": ["src/events.ts"],
+      "check": "checks/ch20/e02-event-names.test.ts",
+      "run": "src/main.ts",
+      "hints": [
+        "Action is a union of two string literals, and AtlasEvent is a template literal type with Kind before the colon and Action after it.",
+        "A template literal type can have a type parameter in a placeholder: on<K extends Kind>(event: `${K}:${Action}`, …). When you call on('peak:added', …), the compiler works out that K is 'peak'.",
+        "export function on<K extends Kind>(event: `${K}:${Action}`, handler: (landmark: Extract<Landmark, { kind: K }>) => void): void. emit needs no change of its own: its first parameter is already an Action, which is now the union of the two."
+      ]
+    },
+    {
+      "id": "20.3",
+      "title": "Getters",
+      "dir": "exercises/ch20/e03-getters",
+      "edit": ["src/getters.ts"],
+      "check": "checks/ch20/e03-getters.test.ts",
+      "run": "src/main.ts",
+      "hints": [
+        "Start from the mapped type that changes nothing, { [K in keyof T]: T[K] }, then change the value to a function that returns T[K].",
+        "An `as` clause after the key renames it: [K in keyof T as `get${Capitalize<K>}`]. Capitalize needs a string, and keyof T might be a number or a symbol.",
+        "export type Getters<T> = { [K in keyof T & string as `get${Capitalize<K>}`]: () => T[K] }. The intersection with string drops the keys that are not text."
+      ]
+    },
+    {
+      "id": "20.4",
+      "title": "Metres and feet",
+      "dir": "exercises/ch20/e04-units",
+      "edit": ["src/units.ts", "src/main.ts"],
+      "check": "checks/ch20/e04-units.test.ts",
+      "run": "src/main.ts",
+      "hints": [
+        "Two aliases for number are the same type. Intersect each with an object type that has a property the other one lacks, or has with a different literal type: number & { readonly __unit: 'metres' }.",
+        "A plain number is not assignable to a brand, so each constructor needs a cast: return value as Metres. Arithmetic on brands gives a plain number, so feetToMetres and climb pass their results through metres().",
+        "feetToMetres returns metres(height * 0.3048), and climb returns metres(to - from). tsc then rejects climb(fellmouth, corrin) in main.ts: import feetToMetres there and write climb(fellmouth, feetToMetres(corrin))."
+      ]
+    },
+    {
+      "id": "20.5",
+      "title": "Seal: the relabelled feet",
+      "dir": "exercises/ch20/e05-seal-relabelled-feet",
+      "edit": ["src/heights.ts"],
+      "check": "checks/ch20/e05-seal-relabelled-feet.test.ts",
+      "hints": [
+        "Follow the number 9560 through toMetres. What comes out, and what unit does its type say it has?",
+        "metres() takes any number, and a Feet is still a number. So metres(height) compiles, and it changes the brand without doing any arithmetic.",
+        "The conversion is the multiplication: return metres(height * 0.3048)."
+      ]
+    }
+  ]
+}

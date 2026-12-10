@@ -1,0 +1,58 @@
+{
+  "n": 25,
+  "part": 4,
+  "title": "Checking the survey",
+  "page": "part4/ch25-checking-the-survey",
+  "learn": "Testing TypeScript with Vitest, tests that fail when the code is wrong, async tests and fakes, and type-level tests with expectTypeOf and @ts-expect-error",
+  "review": "A test that passes whatever the code does",
+  "exercises": [
+    {
+      "id": "25.1",
+      "title": "The first tests",
+      "dir": "exercises/ch25/e01-first-tests",
+      "edit": ["src/geo.test.ts"],
+      "check": "checks/ch25/e01-first-tests.test.ts",
+      "hints": [
+        "For each broken version, find an input where the right answer and the wrong answer differ. feet(0) is 0 however feet rounds, and a 3-4-5 triangle is 5 km however distance rounds.",
+        "feet(2) is 6.56 ft, which is 7 to the nearest foot and 6 rounded down. feet(2914) is 9560 with 3.28084 and 9558 with 3.28. Two points that differ both east and north show the hypotenuse; a distance with a fraction shows the rounding.",
+        "expect(feet(2)).toBe(7), expect(feet(2914)).toBe(9560), expect(distance({ east: 0, north: 0 }, { east: 3, north: 4 })).toBe(5), and expect(distance({ east: 12, north: 48.5 }, { east: 86.2, north: 61 })).toBeCloseTo(75.25, 1)."
+      ]
+    },
+    {
+      "id": "25.2",
+      "title": "The error cases",
+      "dir": "exercises/ch25/e02-error-cases",
+      "edit": ["src/grid-ref.test.ts"],
+      "check": "checks/ch25/e02-error-cases.test.ts",
+      "hints": [
+        "To test that a call throws, give expect a function that makes the call: expect(() => parseGridRef('Mount Corrin')).toThrow(SyntaxError). Calling parseGridRef directly inside expect(…) would throw before expect could see it.",
+        "toThrow() accepts any error, and toThrow(RangeError) checks its class. Test both sides of each edge: '200E 100N' is on the grid, '200.1E 50N' and '50E 100.1N' are off it. For the happy path use different numbers for east and north, so that a swap shows.",
+        "it.each([['a place name', 'Mount Corrin'], ['something after it', '86.2E 61.0N, near the summit']])('rejects %s as a SyntaxError', (_what, text) => { expect(() => parseGridRef(text)).toThrow(SyntaxError) }), and the same shape with RangeError for '200.1E 50N' and '50E 100.1N'. Then expect(parseGridRef('200E 100N')).toEqual({ east: 200, north: 100 }) and expect(parseGridRef('86.2E 61.0N')).toEqual({ east: 86.2, north: 61 })."
+      ]
+    },
+    {
+      "id": "25.3",
+      "title": "Tests for types",
+      "dir": "exercises/ch25/e03-type-tests",
+      "edit": ["src/atlas.test.ts"],
+      "check": "checks/ch25/e03-type-tests.test.ts",
+      "hints": [
+        "import { expectTypeOf } from 'vitest'. expectTypeOf(value).toEqualTypeOf<Type>() compiles only if the value's type is exactly Type. It does nothing when the test runs: tsc is what checks it, so run npx tsc -p exercises/ch25/e03-type-tests.",
+        "expectTypeOf(pluck(landmarks, 'elevation')).toEqualTypeOf<number[]>() and expectTypeOf(indexById(landmarks)).toEqualTypeOf<Map<string, Landmark>>(). For the key that must not compile: // @ts-expect-error on the line above pluck(landmarks, 'height').",
+        "For the guard at run time: expect(isLandmark({ id: 'sedge', name: 'Lake Sedge', elevation: 312 })).toBe(true), and toBe(false) for null, for 'Mount Corrin', and for { id: 'sedge', name: 'Lake Sedge', elevation: '312' }. In the types: const value: unknown = JSON.parse('…'); if (isLandmark(value)) { expectTypeOf(value).toEqualTypeOf<Landmark>() }."
+      ]
+    },
+    {
+      "id": "25.4",
+      "title": "Seal: the test that cannot fail",
+      "dir": "exercises/ch25/e04-seal-always-green",
+      "edit": ["src/archive.test.ts"],
+      "check": "checks/ch25/e04-seal-always-green.test.ts",
+      "hints": [
+        "Read the second test as if findLandmark('atlantis') did not throw. Which lines run, and how many expectations?",
+        "A test passes unless something in it throws. If the awaited call succeeds, the catch block is skipped, no expect runs, and the test is green. The test has to fail when nothing is thrown.",
+        "Replace the try and catch with await expect(findLandmark('atlantis')).rejects.toThrow(RangeError) and await expect(findLandmark('atlantis')).rejects.toThrow('atlantis'). Keep the awaits: Vitest fails a .rejects assertion that is not awaited. (Keeping the try and adding expect.assertions(2) as the first line of the test also works.)"
+      ]
+    }
+  ]
+}

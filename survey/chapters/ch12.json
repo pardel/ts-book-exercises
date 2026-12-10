@@ -1,0 +1,71 @@
+{
+  "n": 12,
+  "part": 2,
+  "title": "Defining the terrain",
+  "page": "part2/ch12-defining-terrain",
+  "learn": "Object types, interfaces and type aliases, optional and readonly properties, index signatures and Record, excess property checks, structural typing",
+  "review": "An index signature that lets every misspelt property through",
+  "exercises": [
+    {
+      "id": "12.1",
+      "title": "The landmark record",
+      "dir": "exercises/ch12/e01-landmark-record",
+      "edit": ["landmark.ts"],
+      "check": "checks/ch12/e01-landmark-record.test.ts",
+      "hints": [
+        "An interface lists properties, one to a line: export interface Landmark { name: string … }. readonly goes in front of a property's name, and a question mark after the name makes the property optional. A nested object type is written in place: position: { east: number; north: number }.",
+        "readonly id: string, name: string, kind: Kind, position: { east: number; north: number } and elevation?: number. Then label(landmark: Landmark): string and distance(a: Landmark, b: Landmark): number.",
+        "Inside label, landmark.elevation has the type number | undefined. Test it first: if (landmark.elevation === undefined) return `${landmark.name} (${landmark.kind})`. Do not write if (!landmark.elevation): Greywater Mouth's elevation is 0, which is falsy and is not missing."
+      ]
+    },
+    {
+      "id": "12.2",
+      "title": "The gazetteer",
+      "dir": "exercises/ch12/e02-gazetteer",
+      "edit": ["gazetteer.ts"],
+      "check": "checks/ch12/e02-gazetteer.test.ts",
+      "hints": [
+        "export type Gazetteer = Record<string, Landmark>, and then export const gazetteer: Gazetteer = { … }. The annotation matters: without it, the constant's type is an object with exactly those seven keys.",
+        "find(gazetteer: Gazetteer, id: string): Landmark | undefined can keep its body: gazetteer[id] is typed Landmark, which fits the wider return type. add must not assign into its argument: return { ...gazetteer, [landmark.id]: landmark }.",
+        "In countByKind, const counts: Record<Kind, number> = {} is rejected, because all seven kinds are missing. Start from { peak: 0, pass: 0, lake: 0, river: 0, settlement: 0, coast: 0, forest: 0 }, and then counts[landmark.kind] += 1 for each of Object.values(gazetteer)."
+      ]
+    },
+    {
+      "id": "12.3",
+      "title": "Settlements",
+      "dir": "exercises/ch12/e03-settlements",
+      "edit": ["settlement.ts"],
+      "check": "checks/ch12/e03-settlements.test.ts",
+      "hints": [
+        "export interface Settlement extends Landmark { … } starts with everything a Landmark has. Inside the braces go the properties that are new, and any that become narrower.",
+        "kind: 'settlement' narrows the kind from the union to one literal, which is allowed because every 'settlement' is a Kind. Then population: number and market?: string.",
+        "census(settlement: Settlement): string needs no change to its body: label accepts the Settlement because it has every property of a Landmark. largest(settlements: readonly Settlement[]): Settlement | undefined, with let best: Settlement | undefined inside it."
+      ]
+    },
+    {
+      "id": "12.4",
+      "title": "Shapes, not names",
+      "dir": "exercises/ch12/e04-shapes-not-names",
+      "edit": ["route.ts", "main.ts"],
+      "check": "checks/ch12/e04-shapes-not-names.test.ts",
+      "hints": [
+        "Look at what length and summary read from their argument: from, to, legs and note. That is the whole of Route. A Traverse has the first three, with the right types, so it can be passed without either type mentioning the other.",
+        "export interface Route { from: string; to: string; legs: readonly number[]; note?: string }, and both functions take (route: Route). tsc then reports the second call in main.ts: 'nite' does not exist in type 'Route'. It should be note.",
+        "The last call has the same slip and no error, because the object is not a literal at the point where a Route is expected: extra properties are allowed there, or the Traverse could not be passed either. Correct nite to note, import the type with import { summary, type Route } from './route.ts', and annotate the variable: const draft: Route = { … }."
+      ]
+    },
+    {
+      "id": "12.5",
+      "title": "Seal: coastal facts",
+      "dir": "exercises/ch12/e05-seal-coastal-facts",
+      "edit": ["landmarks.ts", "pilot.ts"],
+      "check": "checks/ch12/e05-seal-coastal-facts.test.ts",
+      "run": "pilot.ts",
+      "hints": [
+        "pilot.ts reads landmark.elevaton and landmark.tidalRnage. Why does tsc believe a Landmark has properties with those names?",
+        "The index signature, [fact: string]: string | number, says that every property name exists on a Landmark. Delete that line, and add the two facts the coast really has: tidalRange?: number and light?: string.",
+        "With the index signature gone, tsc reports three places in pilot.ts, each with a suggestion: tidalRnage should be tidalRange (twice) and elevaton should be elevation."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "n": 2,
+  "part": 1,
+  "title": "Field notes",
+  "page": "part1/ch02-field-notes",
+  "learn": "Values and primitive types, const and let, strings and their methods, numbers and floating point, turning text into numbers, null and undefined, typeof",
+  "review": "Two positions compared with === after arithmetic",
+  "exercises": [
+    {
+      "id": "2.1",
+      "title": "Heights from 1887",
+      "dir": "exercises/ch02/e01-old-heights",
+      "edit": ["heights.js"],
+      "check": "checks/ch02/e01-old-heights.test.ts",
+      "hints": [
+        "Clean the note before you read it: note.trim() removes the spaces around it, and replaceAll(',', '') takes the comma out of '9,560 ft'. Each returns a new string, so keep the result in a const.",
+        "parseFloat reads the number at the start of a string and stops at the first character that cannot be part of one, so parseFloat('9560 ft') is 9560. It gives NaN when there is no number at the start, which is what an unreadable note should give. Number('9560 ft') is NaN, and Number('') is 0: neither is what you want here.",
+        "const text = note.trim().replaceAll(',', ''); const value = parseFloat(text). Then if text.endsWith('ft'), return Math.round(value / 3.28084), and otherwise return Math.round(value). Math.round(NaN) is NaN, so the unreadable notes need no case of their own."
+      ]
+    },
+    {
+      "id": "2.2",
+      "title": "Grid references",
+      "dir": "exercises/ch02/e02-grid-references",
+      "edit": ["grid.js"],
+      "check": "checks/ch02/e02-grid-references.test.ts",
+      "hints": [
+        "Two steps for each number: give it one decimal place, then put zeros on its left. The first step turns the number into a string, which is what the second step needs.",
+        "east.toFixed(1) is a string such as '86.2' or '5.5'. padStart(5, '0') adds zeros on the left until the string is five characters long: '086.2', '005.5'. A string that is long enough already is left alone.",
+        "return `E${east.toFixed(1).padStart(5, '0')} N${north.toFixed(1).padStart(5, '0')}`. A small function for one coordinate saves writing the chain twice."
+      ]
+    },
+    {
+      "id": "2.3",
+      "title": "Chains",
+      "dir": "exercises/ch02/e03-chains",
+      "edit": ["chains.js"],
+      "check": "checks/ch02/e03-chains.test.ts",
+      "hints": [
+        "For chainsToMetres, toFixed(1) rounds to one decimal place but returns a string. For milesAndChains, remember that / never drops the fraction: 282 / 80 is 3.525.",
+        "To round to one decimal place and keep a number: multiply by 10, Math.round, divide by 10. (Number(x.toFixed(1)) also works.) For whole miles, Math.floor(chains / 80) drops the fraction, and chains % 80 is the remainder.",
+        "chainsToMetres: return Math.round(chains * 20.1168 * 10) / 10. milesAndChains: return `${Math.floor(chains / 80)} mi ${chains % 80} ch`."
+      ]
+    },
+    {
+      "id": "2.4",
+      "title": "Seal: the pass that moved",
+      "dir": "exercises/ch02/e04-seal-same-place",
+      "edit": ["resurvey.js"],
+      "check": "checks/ch02/e04-seal-same-place.test.ts",
+      "hints": [
+        "Print 55.3 + 2.8 in the REPL. It is not quite 58.1, so === says the two are different. The question to ask of two measurements is not whether they are equal, but whether they are close enough.",
+        "Close enough means that the difference is smaller than a tolerance: Math.abs(a - b) < 0.001. Math.abs drops the sign, so that it does not matter which of the two is larger. Both east and north have to pass.",
+        "Write function near(a, b) { return Math.abs(a - b) < 0.001 } and make samePlace return near(east1887, east1994) && near(north1887, north1994)."
+      ]
+    }
+  ]
+}

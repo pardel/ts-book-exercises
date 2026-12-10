@@ -1,0 +1,17 @@
+{
+  "name": "@guild/soundings",
+  "version": "1.2.1",
+  "description": "Depth soundings from the Northern Sounds.",
+  "type": "module",
+  "files": ["dist"],
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
+}

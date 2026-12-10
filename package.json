@@ -1,0 +1,30 @@
+{
+  "name": "ts-book-exercises",
+  "private": true,
+  "license": "MIT",
+  "description": "The exercises for The Cartographers' Guild, a course in JavaScript and TypeScript.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "survey": "node survey/survey.mjs board",
+    "next": "node survey/survey.mjs next",
+    "check": "node survey/survey.mjs check",
+    "hint": "node survey/survey.mjs hint",
+    "solution": "node survey/survey.mjs solution",
+    "field": "node survey/survey.mjs field",
+    "manifest": "node scripts/manifest.mjs",
+    "verify": "node scripts/verify.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "jsdom": "31.0.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  }
+}

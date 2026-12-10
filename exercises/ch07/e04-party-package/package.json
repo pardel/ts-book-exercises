@@ -1,0 +1,13 @@
+{
+  "name": "northern-sounds-tides",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node main.js"
+  },
+  "dependencies": {
+    "@guild/tide-tables": "*",
+    "vitest": "^5.1.2"
+  }
+}

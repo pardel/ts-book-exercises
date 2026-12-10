@@ -1,0 +1,26 @@
+[
+  {
+    "n": 1,
+    "title": "The rough sketches",
+    "subtitle": "JavaScript",
+    "summary": "The Guild's satchel of old field sketches is quick to read and often wrong. You learn JavaScript by redrawing them: values, objects, functions, classes, modules and asynchronous code, and the runtime surprises that come with each."
+  },
+  {
+    "n": 2,
+    "title": "The survey",
+    "subtitle": "TypeScript foundations",
+    "summary": "Measure what was sketched. You move the field notes to TypeScript one file at a time: annotations and inference, object types, unions and narrowing, functions, classes and the ways to name a fixed set of values."
+  },
+  {
+    "n": 3,
+    "title": "The grand atlas",
+    "subtitle": "Advanced types",
+    "summary": "One survey becomes a library other guilds can rely on. Generics, mapped and conditional types, template literal and branded types, declaration files, and checking data that arrives from outside."
+  },
+  {
+    "n": 4,
+    "title": "The working atlas",
+    "subtitle": "TypeScript in practice",
+    "summary": "Put the atlas into service: strict mode flag by flag, asynchronous code with types, tests that check types as well as values, a published package, and a map in the browser."
+  }
+]

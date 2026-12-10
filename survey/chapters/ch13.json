@@ -1,0 +1,70 @@
+{
+  "n": 13,
+  "part": 2,
+  "title": "Borders and crossings",
+  "page": "part2/ch13-borders",
+  "learn": "Union types and narrowing, discriminated unions, exhaustiveness checking with never, intersection types, and making impossible states impossible",
+  "review": "A default branch that hides a new kind of terrain",
+  "exercises": [
+    {
+      "id": "13.1",
+      "title": "Kinds of terrain",
+      "dir": "exercises/ch13/e01-kinds-of-terrain",
+      "edit": ["terrain.ts"],
+      "check": "checks/ch13/e01-kinds-of-terrain.test.ts",
+      "hints": [
+        "Each interface has a kind whose type is a single literal, such as kind: 'peak', a name, and one measurement that is required: export interface Peak { kind: 'peak'; name: string; elevation: number }. The union is export type Terrain = Peak | Lake | River | Settlement.",
+        "export function assertNever(value: never): never { throw new Error(`Unexpected value: ${JSON.stringify(value)}`) }. Its parameter has the type never, so a call only compiles where tsc has ruled out every member of the union.",
+        "switch (terrain.kind) { case 'peak': return `${terrain.name}: a peak of ${terrain.elevation} m` … default: return assertNever(terrain) }. Inside each case, terrain has that kind's shape, so its measurement can be read. After the four cases nothing is left, which is why the default compiles."
+      ]
+    },
+    {
+      "id": "13.2",
+      "title": "A reading, or the reason there is none",
+      "dir": "exercises/ch13/e02-readings",
+      "edit": ["reading.ts"],
+      "check": "checks/ch13/e02-readings.test.ts",
+      "hints": [
+        "Two shapes, joined with |. Both have station: string and a status, and the status is a different literal in each: 'measured' in the shape with a value, 'missing' in the shape with a reason. Neither shape has the other's property, not even as an optional one.",
+        "export type Reason = 'cloud' | 'instrument' | 'access', and export type Reading = { station: string; status: 'measured'; value: number } | { station: string; status: 'missing'; reason: Reason }.",
+        "In report, if (reading.status === 'measured') return `${reading.station}: ${reading.value} m`, and after that if only the missing shape is left, so reading.reason can be read. In mean, the same test is all that is needed before total += reading.value: a measured reading always has a value."
+      ]
+    },
+    {
+      "id": "13.3",
+      "title": "Entries in the old ledger",
+      "dir": "exercises/ch13/e03-old-entries",
+      "edit": ["entries.ts"],
+      "check": "checks/ch13/e03-old-entries.test.ts",
+      "hints": [
+        "export type Entry = string | number | undefined. In height, if (!entry) is the bug: it is true for undefined and for '', and also for 0. Compare with undefined instead, then use typeof entry === 'number', and what is left is a string.",
+        "For the string: if (entry.trim() === '') return undefined, then const metres = Number(entry), and return undefined when Number.isNaN(metres). In year: if (surveyed === undefined) return undefined; if (surveyed instanceof Date) return surveyed.getFullYear(); and what is left is a string, so return Number(surveyed.slice(0, 4)).",
+        "In heights, const entries = Array.isArray(column) ? column : [column] turns one entry into a list of one. Then build the result with a loop: const found: number[] = [], and for each entry, const metres = height(entry); if (metres !== undefined) found.push(metres)."
+      ]
+    },
+    {
+      "id": "13.4",
+      "title": "Located and named",
+      "dir": "exercises/ch13/e04-located-and-named",
+      "edit": ["chart.ts"],
+      "check": "checks/ch13/e04-located-and-named.test.ts",
+      "hints": [
+        "export interface Located { east: number; north: number }, export interface Named { name: string }, and the intersection is written with &: export type Labelled = Located & Named.",
+        "caption(feature: Labelled): string and westernmost(features: readonly Labelled[]): Labelled | undefined, with let best: Labelled | undefined inside it. Their bodies do not change.",
+        "label(position: Located, name: string): Labelled. Once position is a Located, tsc rejects position.name = name, because a Located has no name. Build a new object instead: return { ...position, name }."
+      ]
+    },
+    {
+      "id": "13.5",
+      "title": "Seal: the survey budget",
+      "dir": "exercises/ch13/e05-seal-survey-budget",
+      "edit": ["budget.ts"],
+      "check": "checks/ch13/e05-seal-survey-budget.test.ts",
+      "hints": [
+        "Which branch runs for a forest? And what would tsc have said in the spring if that branch had not been there?",
+        "A default that returns a value accepts every kind the cases above it do not name, now and in future. Import assertNever from './terrain.ts' and make the branch default: return assertNever(terrain). tsc then reports that a Forest is not assignable to never.",
+        "Add the missing case above the default: case 'forest': return Math.ceil(terrain.area / 50). With all five kinds handled, terrain is never in the default branch, and the call to assertNever compiles."
+      ]
+    }
+  ]
+}

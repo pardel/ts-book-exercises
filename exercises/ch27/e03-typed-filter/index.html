@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The atlas room: the filter</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; color: #1d2733; background: #f6f1e7; }
+      select { font: inherit; }
+    </style>
+  </head>
+  <body>
+    <h1>The atlas room</h1>
+    <label for="kind">Show</label>
+    <select id="kind">
+      <option value="all">every landmark</option>
+      <option value="peak">peaks</option>
+      <option value="pass">passes</option>
+      <option value="lake">lakes</option>
+      <option value="settlement">settlements</option>
+      <option value="coast">the coast</option>
+      <!-- The Archive office added this one. The atlas has no such kind. -->
+      <option value="volcano">volcanoes</option>
+    </select>
+    <p id="status"></p>
+    <script type="module" src="/src/page.ts"></script>
+  </body>
+</html>

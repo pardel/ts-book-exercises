@@ -1,0 +1,7 @@
+[
+  { "id": "varran", "name": "Cape Varran", "kind": "coast", "east": 31.5, "north": 88.4, "elevation": 212, "surveyed": "2031-06-14" },
+  { "id": "holm", "name": "Holm Fell", "kind": "peak", "east": 38.2, "north": 93.0, "elevation": 1340 },
+  { "id": "skerry", "name": "Skerry Light", "kind": "lighthouse", "east": 29.9, "north": 90.7, "elevation": "18" },
+  { "id": "narrows", "name": "The Narrows", "kind": "coast", "east": 33.3, "north": 91.6 },
+  { "id": "tarn", "name": "Sounding Tarn", "kind": "lake", "east": 36.0, "north": 95.1, "elevation": 455, "depth": 31 }
+]

@@ -1,0 +1,16 @@
+{
+  // 15.3: a reference solution.
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "nodenext",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    // Reports parameter properties, enums and namespaces with code: the
+    // TypeScript that cannot be turned into JavaScript by deleting it.
+    "erasableSyntaxOnly": true
+  }
+}

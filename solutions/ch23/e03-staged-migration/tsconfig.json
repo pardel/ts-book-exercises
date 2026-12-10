@@ -1,0 +1,18 @@
+{
+  // 23.3 A migration in stages: a reference solution. Every flag that was
+  // switched on one at a time is now covered by "strict", and the two
+  // stricter flags that `tsc --init` writes are on as well.
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "nodenext",
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true
+  }
+}

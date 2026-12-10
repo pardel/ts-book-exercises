@@ -1,0 +1,7 @@
+{
+  "name": "chainage",
+  "version": "1.2.0",
+  "description": "Distances in chains and links.",
+  "main": "index.js",
+  "license": "MIT"
+}

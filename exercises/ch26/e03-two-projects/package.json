@@ -1,0 +1,10 @@
+{
+  "name": "guild-survey",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean",
+    "start": "node dist/atlas/main.js"
+  }
+}

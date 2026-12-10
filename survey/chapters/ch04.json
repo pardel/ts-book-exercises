@@ -1,0 +1,70 @@
+{
+  "n": 4,
+  "part": 1,
+  "title": "Survey routines",
+  "page": "part1/ch04-survey-routines",
+  "learn": "Functions and arrows, parameters and defaults, scope and closures, map, filter and reduce, sort and its comparators, grouping",
+  "review": "Summits sorted by height that put 900 m above 2914 m",
+  "exercises": [
+    {
+      "id": "4.1",
+      "title": "Converters",
+      "dir": "exercises/ch04/e01-converters",
+      "edit": ["convert.js"],
+      "check": "checks/ch04/e01-converters.test.ts",
+      "hints": [
+        "Both functions return a function. The function you return can use the parameters and variables of the call that made it, and it keeps them for as long as it exists: that is a closure.",
+        "makeConverter: a default parameter covers the missing digits (digits = 0). To round to that many places, multiply by 10 ** digits, Math.round, and divide by 10 ** digits. makeOdometer: declare let total = 0 inside makeOdometer, and return a function that adds to it. A default of 0 for its parameter makes walked() return the total unchanged.",
+        "makeConverter(factor, digits = 0): const scale = 10 ** digits; return (value) => Math.round(value * factor * scale) / scale. makeOdometer(): let total = 0; return (km = 0) => { total = total + km; return total }."
+      ]
+    },
+    {
+      "id": "4.2",
+      "title": "The figures for a kind",
+      "dir": "exercises/ch04/e02-kind-figures",
+      "edit": ["stats.js"],
+      "check": "checks/ch04/e02-kind-figures.test.ts",
+      "hints": [
+        "Work in steps, and give each step a name: the landmarks of that kind (filter), their names (map), their elevations (map), the total of the elevations (reduce).",
+        "elevations.reduce((sum, elevation) => sum + elevation, 0) is the total. The highest is another reduce: (best, elevation) => Math.max(best, elevation), or Math.max(...elevations), where the three dots spread the array into separate arguments. Deal with the empty case before you divide: 0 / 0 is NaN, and Math.max() with no numbers is -Infinity.",
+        "const chosen = landmarks.filter((l) => l.kind === kind); const names = chosen.map((l) => l.name). If chosen.length === 0, return { count: 0, names, highest: null, mean: null }. Otherwise work out the elevations, their total and their highest, and return { count: chosen.length, names, highest, mean: Math.round(total / chosen.length) }."
+      ]
+    },
+    {
+      "id": "4.3",
+      "title": "The ranking",
+      "dir": "exercises/ch04/e03-ranking",
+      "edit": ["ranking.js"],
+      "check": "checks/ch04/e03-ranking.test.ts",
+      "hints": [
+        "toSorted returns a sorted copy and leaves the array alone; sort would reorder the archive. Both take a comparator: a function of two items, a and b, that returns a negative number when a goes first and a positive number when b goes first.",
+        "For highest first, the comparator returns b.elevation - a.elevation. When the two elevations are equal that is 0, which says 'either order will do', so in that case return a.name.localeCompare(b.name) instead.",
+        "return landmarks.toSorted((a, b) => { if (a.elevation !== b.elevation) { return b.elevation - a.elevation } return a.name.localeCompare(b.name) })"
+      ]
+    },
+    {
+      "id": "4.4",
+      "title": "The gazetteer",
+      "dir": "exercises/ch04/e04-gazetteer",
+      "edit": ["groups.js"],
+      "check": "checks/ch04/e04-gazetteer.test.ts",
+      "hints": [
+        "Object.groupBy(landmarks, (landmark) => landmark.kind) does the grouping: it returns an object with an array of landmarks for each kind. What is left is to turn each array of landmarks into an array of names.",
+        "Changing every value of an object is the pattern from Chapter 3: Object.entries gives [kind, group] pairs, map changes each pair, and Object.fromEntries builds the object. A group's names are group.map((landmark) => landmark.name).",
+        "const groups = Object.groupBy(landmarks, (landmark) => landmark.kind); return Object.fromEntries(Object.entries(groups).map(([kind, group]) => [kind, group.map((landmark) => landmark.name)]))"
+      ]
+    },
+    {
+      "id": "4.5",
+      "title": "Seal: the climbing register",
+      "dir": "exercises/ch04/e05-seal-climbing-register",
+      "edit": ["register.js"],
+      "check": "checks/ch04/e05-seal-climbing-register.test.ts",
+      "hints": [
+        "Run it: npm run field 4.5. The four heights with four digits are in the right order among themselves. Only 900 is out of place. What would put 900 after 2914?",
+        "With no comparator, sort converts every item to a string and compares the strings, one character at a time. '900' comes after '2914' because '9' comes after '2'. Last season every height had four digits, and for strings of the same length the two orders agree.",
+        "Give sort a comparator that compares numbers: return heights.sort((a, b) => a - b)."
+      ]
+    }
+  ]
+}

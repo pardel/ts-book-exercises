@@ -1,0 +1,58 @@
+{
+  "n": 6,
+  "part": 1,
+  "title": "The expedition ledger",
+  "page": "part1/ch06-expedition-ledger",
+  "learn": "Classes, getters, setters and static members, private # fields, what a class is underneath, how this is decided, inheritance and composition",
+  "review": "A method passed as a callback that has lost its this",
+  "exercises": [
+    {
+      "id": "6.1",
+      "title": "The ledger",
+      "dir": "exercises/ch06/e01-ledger",
+      "edit": ["ledger.js"],
+      "check": "checks/ch06/e01-ledger.test.ts",
+      "hints": [
+        "A private field is declared in the class body, with its #: #entries = []. Inside the class's methods it is this.#entries. Every new Ledger() gets an array of its own.",
+        "add(item, cost) starts with the refusals: if (typeof item !== 'string' || item === '') return false, then the same for a cost that is not a number, is NaN (Number.isNaN) or is less than 0. Only then this.#entries.push({ item, cost }) and return true.",
+        "A getter is a method with get in front and no parameters: get total() { … } adds up entry.cost over this.#entries. get entries() returns this.#entries.map((entry) => ({ ...entry })): a new array of copies."
+      ]
+    },
+    {
+      "id": "6.2",
+      "title": "Save and restore",
+      "dir": "exercises/ch06/e02-save-and-restore",
+      "edit": ["ledger.js"],
+      "check": "checks/ch06/e02-save-and-restore.test.ts",
+      "hints": [
+        "toJSON is an ordinary method that returns a plain object, not text: JSON.stringify calls it and turns the result into text. The class already has a getter that hands out copies of the entries.",
+        "toJSON() { return { expedition: this.expedition, entries: this.entries } }. fromJSON goes the other way, and there is no ledger to call it on yet, so it is static: static fromJSON(data) { … }, called as Ledger.fromJSON(data).",
+        "Inside fromJSON: const ledger = new Ledger(data.expedition), then for (const entry of data.entries) ledger.add(entry.item, entry.cost), then return ledger."
+      ]
+    },
+    {
+      "id": "6.3",
+      "title": "The expedition",
+      "dir": "exercises/ch06/e03-expedition",
+      "edit": ["expedition.js", "route.js", "ledger.js"],
+      "check": "checks/ch06/e03-expedition.test.ts",
+      "hints": [
+        "Expedition keeps the two objects in properties: this.route = route in the constructor, and a new Ledger() for each expedition (a field, ledger = new Ledger(), does that). Its methods pass the work on: spend returns this.ledger.add(item, cost).",
+        "get cost() returns this.ledger.total. summary() is a template literal, and putting an object in one calls its toString: `${this.name}: ${this.route}, ${this.cost} crowns`.",
+        "class WinterExpedition extends Expedition. Its constructor(name, route, guide) calls super(name, route) first, then sets this.guide = guide. Its summary() returns `${super.summary()}, guided by ${this.guide}`. It does not mention spend or cost at all."
+      ]
+    },
+    {
+      "id": "6.4",
+      "title": "Seal: the lost ledger",
+      "dir": "exercises/ch06/e04-seal-lost-ledger",
+      "edit": ["purchases.js"],
+      "check": "checks/ch06/e04-seal-lost-ledger.test.ts",
+      "hints": [
+        "The error says that this was undefined inside record. this is set by the call. Which line decides how record gets called?",
+        "paid.forEach(ledger.record) reads the function off the ledger and hands it to forEach. forEach calls it as a plain function, with nothing to the left of a dot, so this is undefined.",
+        "Give forEach a function that makes the method call itself: paid.forEach((purchase) => ledger.record(purchase)). Or fix this in place: paid.forEach(ledger.record.bind(ledger))."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@guild/atlas",
+  "version": "0.9.0",
+  "description": "The Cartographers' Guild's atlas of Hesper: distances and units on the Guild grid.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  }
+}

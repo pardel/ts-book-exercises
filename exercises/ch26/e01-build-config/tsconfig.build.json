@@ -1,0 +1,27 @@
+{
+  // 26.1 The build config
+  //
+  // The atlas is ready to leave the hall, and other guilds cannot run .ts
+  // files from node_modules. Complete this config so that
+  //
+  //   npx tsc -p exercises/ch26/e01-build-config/tsconfig.build.json
+  //
+  // writes a dist folder that could be published:
+  //
+  //   - for each of src/index.ts, src/geo.ts and src/units.ts: the
+  //     JavaScript (dist/index.js), the declaration file (dist/index.d.ts)
+  //     and a map for each (dist/index.js.map, dist/index.d.ts.map);
+  //   - directly in dist, not in dist/src;
+  //   - nothing for src/geo.test.ts: tests are not shipped;
+  //   - with imports the emitted JavaScript can follow: './geo.js', not
+  //     './geo.ts'.
+  //
+  // It extends tsconfig.json, so it starts with every option from there,
+  // including the one that says "write nothing". Leave tsconfig.json as it
+  // is: the editor and `npm run check` still want it that way.
+  //
+  // Look at what you built (ls dist, and read dist/index.js), then
+  // npm run check 26.1 builds a copy and runs the JavaScript it finds.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {}
+}

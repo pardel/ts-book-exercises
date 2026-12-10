@@ -1,0 +1,58 @@
+{
+  "n": 14,
+  "part": 2,
+  "title": "Typed routines",
+  "page": "part2/ch14-typed-routines",
+  "learn": "Function types and call signatures, optional, default and rest parameters, contextual typing, void, function compatibility, overloads, this parameters and never",
+  "review": "Overloads in an order that makes the precise one unreachable",
+  "exercises": [
+    {
+      "id": "14.1",
+      "title": "Formatters and visitors",
+      "dir": "exercises/ch14/e01-formatters-and-visitors",
+      "edit": ["report.ts"],
+      "check": "checks/ch14/e01-formatters-and-visitors.test.ts",
+      "hints": [
+        "A function type is written like an arrow function with types and no body: export type Formatter = (landmark: Landmark) => string. A Visitor has two parameters and returns void.",
+        "Put the type on the constant, not on the parameter: export const plain: Formatter = (landmark) => landmark.name. The parameter takes its type from Formatter. Do that to inFeet and tsc reports that it returns a number.",
+        "inFeet should return `${landmark.name} (${Math.round(landmark.elevation * 3.28084)} ft)`. Then eachLandmark(landmarks: Landmark[], visit: Visitor): void and report(landmarks: Landmark[], format: Formatter): string[], with const lines: string[] = [] inside report, because an empty array cannot tell tsc what it will hold."
+      ]
+    },
+    {
+      "id": "14.2",
+      "title": "Three kinds of parameter",
+      "dir": "exercises/ch14/e02-three-kinds-of-parameter",
+      "edit": ["routes.ts"],
+      "check": "checks/ch14/e02-three-kinds-of-parameter.test.ts",
+      "hints": [
+        "A rest parameter is written ...legs: number[] and is an array inside the function. A default is written places = 1, and needs no annotation. An optional parameter has a question mark: via?: string.",
+        "With a rest parameter, the loop over `arguments` can become legs.reduce((sum, leg) => sum + leg, 0). With a default, the line that tests places for undefined can go.",
+        "totalAscent(...legs: number[]): number, fixed(value: number, places = 1): string and describeRoute(from: string, to: string, via?: string): string. Inside describeRoute, via is string | undefined, and the test for undefined that is already there narrows it."
+      ]
+    },
+    {
+      "id": "14.3",
+      "title": "One id or several",
+      "dir": "exercises/ch14/e03-one-id-or-several",
+      "edit": ["lookup.ts"],
+      "check": "checks/ch14/e03-one-id-or-several.test.ts",
+      "hints": [
+        "An overload signature is a function declaration without a body. Write one for each way of calling lookup, directly above the function that is there now.",
+        "The signatures need export too, and the same name. The existing function, with its union parameter, stays as it is: it is the implementation, and callers no longer see its signature.",
+        "export function lookup(id: string): Landmark | undefined, then export function lookup(ids: string[]): Landmark[], then the existing function."
+      ]
+    },
+    {
+      "id": "14.4",
+      "title": "Seal: the unreachable overload",
+      "dir": "exercises/ch14/e04-seal-overload-order",
+      "edit": ["heights.ts"],
+      "check": "checks/ch14/e04-seal-overload-order.test.ts",
+      "hints": [
+        "In main.ts, hover over heightOf(to), whose argument is a SurveyedId, or write const height: number = heightOf('corrin') and read the error. Which of the two signatures did tsc choose?",
+        "tsc tries overload signatures from the top and stops at the first one that accepts the arguments. 'corrin' is a SurveyedId, and it is also a string.",
+        "Swap the two overload signatures (and their comments), so that heightOf(id: SurveyedId): number comes first and heightOf(id: string): number | undefined second. The implementation stays last."
+      ]
+    }
+  ]
+}

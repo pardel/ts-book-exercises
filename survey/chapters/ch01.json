@@ -1,0 +1,59 @@
+{
+  "n": 1,
+  "part": 1,
+  "title": "Arriving at the Guild",
+  "page": "part1/ch01-arriving",
+  "learn": "Where JavaScript runs, running a script with Node, the console, modules you can import, and command-line arguments",
+  "review": "A total ascent of 612441 metres",
+  "exercises": [
+    {
+      "id": "1.1",
+      "title": "First field note",
+      "dir": "exercises/ch01/e01-first-field-note",
+      "edit": ["main.js"],
+      "check": "checks/ch01/e01-first-field-note.test.ts",
+      "hints": [
+        "A template literal is text between backticks, and ${...} inside it puts the value of an expression into the text: `Height: ${elevation} m`.",
+        "Math.round(elevation * 3.28084) gives the feet as a whole number. Any number has a toFixed(1) method that returns it as text with one decimal place: (61).toFixed(1) is '61.0'.",
+        "Three console.log calls: console.log(name), then console.log(`Height: ${elevation} m (${Math.round(elevation * 3.28084)} ft)`), then console.log(`Position: ${east.toFixed(1)} km east, ${north.toFixed(1)} km north`)."
+      ]
+    },
+    {
+      "id": "1.2",
+      "title": "Describe a landmark",
+      "dir": "exercises/ch01/e02-describe",
+      "edit": ["survey.js"],
+      "check": "checks/ch01/e02-describe.test.ts",
+      "hints": [
+        "The landmark is an object. landmark.name, landmark.kind and landmark.elevation read its properties.",
+        "Build the text with a template literal and return it. Returning is not printing: the caller decides what to do with the text.",
+        "return `${landmark.name} (${landmark.kind}, ${landmark.elevation} m)`"
+      ]
+    },
+    {
+      "id": "1.3",
+      "title": "Ask the archive",
+      "dir": "exercises/ch01/e03-ask-the-archive",
+      "edit": ["main.js"],
+      "check": "checks/ch01/e03-ask-the-archive.test.ts",
+      "hints": [
+        "process.argv is an array: the path to node, the path to your script, then the arguments. The id is process.argv[2], and it is undefined when there is none.",
+        "landmarks.find((l) => l.id === id) returns the first landmark whose id matches, or undefined. landmarks.map((l) => l.id).join(', ') makes the list of ids.",
+        "Three cases, in order: no id (usage message), an id that find cannot find (the list of ids), and a landmark that it can. The first two use console.error and set process.exitCode = 1."
+      ]
+    },
+    {
+      "id": "1.4",
+      "title": "Seal: total ascent",
+      "dir": "exercises/ch01/e04-seal-total-ascent",
+      "edit": ["route.js"],
+      "run": "route.js",
+      "check": "checks/ch01/e04-seal-total-ascent.test.ts",
+      "hints": [
+        "+ is worked out from left to right. Once one side is a string, + joins text.",
+        "'Total ascent: ' + first is a string, so the next + joins second onto it as text.",
+        "Add the numbers first: 'Total ascent: ' + (first + second) + ' m', or a template literal: `Total ascent: ${first + second} m`."
+      ]
+    }
+  ]
+}

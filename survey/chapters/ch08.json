@@ -1,0 +1,71 @@
+{
+  "n": 8,
+  "part": 1,
+  "title": "Waiting for the scouts",
+  "page": "part1/ch08-waiting-for-scouts",
+  "learn": "The event loop, callbacks and promises, async and await, Promise.all, allSettled, race and any, timers, AbortController and fetch",
+  "review": "A report printed before the scouts it counts have answered",
+  "exercises": [
+    {
+      "id": "8.1",
+      "title": "Wrap the scout",
+      "dir": "exercises/ch08/e01-wrap-the-scout",
+      "edit": ["scout.js"],
+      "check": "checks/ch08/e01-wrap-the-scout.test.ts",
+      "hints": [
+        "new Promise((resolve, reject) => { ... }) runs the function you give it straight away and hands it two functions. Call one of them later, from inside the runner's callback. And scout has to return the promise.",
+        "The runner calls done(error, report). When error is not null the runner failed: reject(error). Otherwise resolve(report).",
+        "return new Promise((resolve, reject) => { sendRunner(id, (error, report) => { if (error) reject(error); else resolve(report) }) })"
+      ]
+    },
+    {
+      "id": "8.2",
+      "title": "Gather in parallel",
+      "dir": "exercises/ch08/e02-gather",
+      "edit": ["gather.js"],
+      "check": "checks/ch08/e02-gather.test.ts",
+      "hints": [
+        "A scout sets off when scout(id) is called, not when its promise is awaited. The loop calls scout and awaits it in the same breath, so the next scout cannot leave until this one is back.",
+        "ids.map((id) => scout(id)) calls scout for every id straight away and gives you an array of promises, in the order of ids. Something has to wait for all of them.",
+        "return Promise.all(ids.map((id) => scout(id))). Promise.all fulfils with the values in the order of the array it was given, and rejects as soon as one of the promises does."
+      ]
+    },
+    {
+      "id": "8.3",
+      "title": "Who did not come back",
+      "dir": "exercises/ch08/e03-roll-call",
+      "edit": ["roll-call.js"],
+      "check": "checks/ch08/e03-roll-call.test.ts",
+      "hints": [
+        "Promise.all rejects as soon as one promise does, and the other reports are lost. Promise.allSettled waits for every promise and never rejects.",
+        "allSettled fulfils with one result for each promise, in the same order: { status: 'fulfilled', value } or { status: 'rejected', reason }. The reason is the Error, so its text is reason.message. results[i] belongs to ids[i].",
+        "const results = await Promise.allSettled(ids.map((id) => scout(id))). Then go through them with results.forEach((result, i) => ...): push result.value onto reports when result.status === 'fulfilled', and otherwise push { id: ids[i], reason: result.reason.message } onto missing."
+      ]
+    },
+    {
+      "id": "8.4",
+      "title": "Give up on a slow scout",
+      "dir": "exercises/ch08/e04-give-up",
+      "edit": ["give-up.js"],
+      "check": "checks/ch08/e04-give-up.test.ts",
+      "hints": [
+        "AbortSignal.timeout(ms) makes a signal that aborts by itself after ms milliseconds. Pass it to the scout as scout(id, { signal }). That is enough for a scout who watches the signal, and scouts.js has one who does not.",
+        "For the stubborn scout, make a second promise that rejects when the signal aborts: signal.addEventListener('abort', () => reject(signal.reason)). Then let the two promises race.",
+        "const signal = AbortSignal.timeout(ms); const tooLate = new Promise((resolve, reject) => { signal.addEventListener('abort', () => reject(signal.reason)) }); return Promise.race([scout(id, { signal }), tooLate])"
+      ]
+    },
+    {
+      "id": "8.5",
+      "title": "Seal: the morning report",
+      "dir": "exercises/ch08/e05-seal-morning-report",
+      "edit": ["report.js"],
+      "check": "checks/ch08/e05-seal-morning-report.test.ts",
+      "run": "report.js",
+      "hints": [
+        "The await pauses the callback it is in, and nothing else. forEach calls the callback three times, ignores the three promises it gets back, and returns. The count is printed next, with every scout still on the way.",
+        "Something has to wait for the scouts before the count is printed. Either a for...of loop over the roll with await ask(id) in its body, or roll.map(...) to keep the promises and await Promise.all(...) to wait for them. A module can use await at its top level.",
+        "const lines = await Promise.all(roll.map(async (id) => { const reading = await ask(id); return `${reading.name}: ${reading.elevation} m` })). Return each line rather than pushing it: Promise.all keeps the order of the roll, and pushing keeps the order in which the scouts answered."
+      ]
+    }
+  ]
+}

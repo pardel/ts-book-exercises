@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The atlas room: the map</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; color: #1d2733; background: #f6f1e7; }
+      svg { width: 100%; max-width: 720px; height: auto; background: #fffdf8; border: 1px solid #c9bfa8; }
+      circle { fill: #2b5a8c; }
+      circle[data-kind="peak"] { fill: #8c3b2b; }
+      text { font-size: 11px; fill: #1d2733; }
+    </style>
+  </head>
+  <body>
+    <h1>The atlas room</h1>
+    <p>Hesper, on the Guild grid. North is up.</p>
+    <svg id="map" role="img" aria-label="A map of the Guild's landmarks"></svg>
+    <script type="module" src="/src/page.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,75 @@
+{
+  "n": 24,
+  "part": 4,
+  "title": "Expeditions in parallel",
+  "page": "part4/ch24-expeditions-in-parallel",
+  "learn": "Typing promises and async functions, Awaited, Promise.all and allSettled, what tsc misses when an await is forgotten, unknown in catch, results instead of exceptions, and async iterators and generators",
+  "review": "A return without await that lets a rejection escape its try",
+  "exercises": [
+    {
+      "id": "24.1",
+      "title": "Gather",
+      "dir": "exercises/ch24/e01-gather",
+      "edit": ["src/briefing.ts"],
+      "check": "checks/ch24/e01-gather.test.ts",
+      "run": "src/main.ts",
+      "hints": [
+        "Calling an async function starts it. The three lookups run at the same time if all three have been called before the first await, and Promise.all waits for them together.",
+        "Promise.all([findLandmark(id), weatherAt(id), legsTo(id)]) resolves to a tuple, [Landmark, Weather, number[]], because the array literal is passed straight in. Put the array in a variable first and it becomes an array of a union.",
+        "export async function gather(id: string): Promise<[Landmark, Weather, number[]]> { return await Promise.all([findLandmark(id), weatherAt(id), legsTo(id)]) }, with Landmark and Weather imported as types from './scouts.ts'. Then export type Briefing = Awaited<ReturnType<typeof gather>>."
+      ]
+    },
+    {
+      "id": "24.2",
+      "title": "Roll call",
+      "dir": "exercises/ch24/e02-roll-call",
+      "edit": ["src/roll-call.ts"],
+      "check": "checks/ch24/e02-roll-call.test.ts",
+      "run": "src/main.ts",
+      "hints": [
+        "Promise.allSettled takes the same array of promises as Promise.all, waits for every one of them, and never rejects. Each result says how its promise ended.",
+        "A result is { status: 'fulfilled', value } or { status: 'rejected', reason }, in the order of the promises. Loop over results.entries() to have the index too, so that a failure can name stations[index]. Inside if (result.status === 'fulfilled'), result.value is a number.",
+        "In the else branch: const reason: unknown = result.reason, then reason instanceof Error ? reason.message : String(reason), and push `${stations[index]}: ${message}` onto failures. No try or catch is needed any more."
+      ]
+    },
+    {
+      "id": "24.3",
+      "title": "Results, not exceptions",
+      "dir": "exercises/ch24/e03-try-scout",
+      "edit": ["src/result.ts"],
+      "check": "checks/ch24/e03-try-scout.test.ts",
+      "run": "src/main.ts",
+      "hints": [
+        "Result is a discriminated union with ok as the discriminant: export type Result<T, E = Error> = { ok: true; value: T } | { ok: false; error: E }. A caller then has to test ok before tsc lets it read value.",
+        "tryScout needs two type parameters: one for the scout's arguments, as a tuple, and one for what its promise holds. function tryScout<A extends unknown[], T>(scout: (...args: A) => Promise<T>): (...args: A) => Promise<Result<T>>.",
+        "Inside: return async (...args) => { try { return { ok: true, value: await scout(...args) } } catch (thrown) { return { ok: false, error: thrown instanceof Error ? thrown : new Error(String(thrown)) } } }. The await inside the try matters: without it the rejection would not be caught there."
+      ]
+    },
+    {
+      "id": "24.4",
+      "title": "A page at a time",
+      "dir": "exercises/ch24/e04-archive-pages",
+      "edit": ["src/readings.ts"],
+      "check": "checks/ch24/e04-archive-pages.test.ts",
+      "run": "src/main.ts",
+      "hints": [
+        "An async generator is written async function* and returns AsyncGenerator<Reading>. Each yield hands over one reading and pauses the function there until the consumer asks for the next one, so the loop that fetches pages can stay as it is.",
+        "In allReadings, drop the `all` array: after const { readings, next } = await fetchPage(page), write yield* readings (or a for...of that yields each one), then page = next. The consumers take readings: AsyncIterable<Reading> and loop with for await (const reading of readings).",
+        "firstDeeperThan: for await (const reading of readings) { if (reading.depth > depth) return reading } and then return undefined. Returning from inside the loop closes the generator, so it never fetches another page. deepest keeps its loop and changes `for` to `for await`."
+      ]
+    },
+    {
+      "id": "24.5",
+      "title": "Seal: the return that left early",
+      "dir": "exercises/ch24/e05-seal-return-in-try",
+      "edit": ["src/night-report.ts"],
+      "check": "checks/ch24/e05-seal-return-in-try.test.ts",
+      "run": "src/main.ts",
+      "hints": [
+        "Run npm run field 24.5 and read the stack trace. readingsOrNone is not in it. Where was that function when the relay's promise rejected?",
+        "return fetchReadings(station) hands the pending promise to the caller and leaves the try block at once. The rejection happens later, in a promise that nothing inside the try is waiting for.",
+        "return await fetchReadings(station). The await keeps the function inside the try until the promise settles, and a rejection is thrown there, where the catch can see it."
+      ]
+    }
+  ]
+}

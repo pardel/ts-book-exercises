@@ -1,0 +1,70 @@
+{
+  "n": 9,
+  "part": 1,
+  "title": "When the map lies",
+  "page": "part1/ch09-when-the-map-lies",
+  "learn": "Throwing and catching errors, causes and custom error classes, checks at the edge of a program, and the five kinds of bug that nothing reports until the code runs",
+  "review": "A catch block that turns every failure into an empty ledger",
+  "exercises": [
+    {
+      "id": "9.1",
+      "title": "A SurveyError with a cause",
+      "dir": "exercises/ch09/e01-survey-error",
+      "edit": ["survey-error.js"],
+      "check": "checks/ch09/e01-survey-error.test.ts",
+      "hints": [
+        "class SurveyError extends Error makes it a kind of Error. A class field, name = 'SurveyError', replaces the inherited name. Error's own constructor takes the message and an options object with the cause: super(message, { cause }).",
+        "constructor(message, { landmark, cause } = {}) { super(message, { cause }); this.landmark = landmark }. In readingFor, put only JSON.parse inside the try, and in the catch throw new SurveyError(`Unreadable reading for ${id}`, { landmark: id, cause: error }).",
+        "After the try and catch, check the reading: if (typeof reading.elevation !== 'number') throw new SurveyError(`No elevation in the reading for ${id}`, { landmark: id }). Then return reading.elevation. Testing typeof, not truthiness, lets an elevation of 0 through."
+      ]
+    },
+    {
+      "id": "9.2",
+      "title": "Parse at the edge",
+      "dir": "exercises/ch09/e02-parse-elevation",
+      "edit": ["parse.js"],
+      "check": "checks/ch09/e02-parse-elevation.test.ts",
+      "hints": [
+        "Three checks, in order: is it text at all (typeof), is the text a number, and is the number in range. Each one throws with new TypeError(message) or new RangeError(message), and the last line returns the number.",
+        "Number(text) gives NaN for '2,914' and '2914m', and Number.isNaN tests for it. Number('') and Number('   ') are 0, so test text.trim() === '' as well. parseFloat would accept '2914m'.",
+        "if (typeof text !== 'string') throw new TypeError(`Expected an elevation as text, and got ${typeof text}`). Then const metres = Number(text), and if (text.trim() === '' || Number.isNaN(metres)) throw new TypeError(`Not an elevation: \"${text}\"`). Then if (metres < -500 || metres > 9000) throw new RangeError(`Elevation out of range: ${metres} m`). Then return metres."
+      ]
+    },
+    {
+      "id": "9.3",
+      "title": "Close the ledger",
+      "dir": "exercises/ch09/e03-close-the-ledger",
+      "edit": ["with-ledger.js"],
+      "check": "checks/ch09/e03-close-the-ledger.test.ts",
+      "hints": [
+        "A finally block runs when its try block finishes, whether by returning or by throwing. It needs no catch: with try and finally alone, the error carries on to the caller after the finally block has run.",
+        "ledger.open() stays outside. The call to work goes in the try, and ledger.close() in the finally. The work is async, so it has to be awaited inside the try, or the try block is over before the work is.",
+        "ledger.open(); try { return await work(ledger) } finally { ledger.close() }. It is `return await`, not `return`: without the await, the function leaves the try with a pending promise and closes the ledger while the work is still going on."
+      ]
+    },
+    {
+      "id": "9.4",
+      "title": "The tour",
+      "dir": "exercises/ch09/e04-the-tour",
+      "edit": ["field-notes.js", "landmarks.js"],
+      "check": "checks/ch09/e04-the-tour.test.ts",
+      "hints": [
+        "Run it, with npm run field 9.4, and work back from each wrong value to the line that made it. undefined m is a property that does not exist. NaN from the 1887 landmark is arithmetic on something that is not a number. A total that is text has had text added to it.",
+        "The misspelt property is in height. The text is one of the elevations in landmarks.js. The call to toMetres in height has its two arguments the wrong way round: the function's own parameters are (value, unit).",
+        "In height: toMetres(landmark.elevation, 'ft') and return landmark.elevation. In landmarks.js: elevation: 2451, without the quotes. In byId: keep the result of find in a variable, and if it is undefined, throw new Error(`No landmark with the id ${id}`), otherwise return it."
+      ]
+    },
+    {
+      "id": "9.5",
+      "title": "Seal: the empty ledger",
+      "dir": "exercises/ch09/e05-seal-empty-ledger",
+      "edit": ["ledger.js"],
+      "check": "checks/ch09/e05-seal-empty-ledger.test.ts",
+      "hints": [
+        "The catch block runs for every error thrown in the try block: a file that is missing, a file that is not JSON, a file that holds something other than a list, and any mistake in the two lines themselves. It gives the same answer to all of them.",
+        "An error from node:fs has a code. For a file that does not exist it is 'ENOENT'. That is the only failure that means the party has no entries yet.",
+        "In the catch block: if (error.code === 'ENOENT') return [], and then throw error. You can also wrap it, to say which ledger it was: throw new Error(`The ledger ${file} could not be read`, { cause: error })."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  // The options both projects share. Each project's tsconfig.json extends
+  // this file and adds its own outDir.
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "nodenext",
+    "types": ["node"],
+    "strict": true,
+    "skipLibCheck": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "rewriteRelativeImportExtensions": true,
+    "declaration": true
+  }
+}

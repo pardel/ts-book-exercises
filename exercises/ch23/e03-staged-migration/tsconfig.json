@@ -1,0 +1,44 @@
+{
+  // 23.3 A migration in stages
+  //
+  // The Archive office's 1887 tools: one JavaScript file and two TypeScript
+  // files that were renamed from JavaScript and never tightened. They run
+  // (npm run field 23.3) and tsc passes them, because "strict" is false.
+  // Migrate the folder in stages. After each stage, run
+  //
+  //   npx tsc -p exercises/ch23/e03-staged-migration
+  //
+  // fix everything it reports, and only then start the next stage.
+  //
+  //   1. The leaf first. Rename src/units.js to src/units.ts, give its
+  //      parameters and return values types, and change the two imports of
+  //      it to './units.ts'.
+  //   2. Add "noImplicitAny": true. Annotate what it finds. A sketch has an
+  //      `id`, a `name` and a `heightFeet`: name that type and export it as
+  //      Sketch.
+  //   3. Add "strictNullChecks": true. It finds two real holes in
+  //      `elevation`: an id that is not in the archive (which throws today)
+  //      and a sketch with no height (which answers 0 today). `elevation`
+  //      should return undefined for both, and say so in its return type.
+  //      `line` should then print "Lake Sedge: no height recorded".
+  //   4. Replace the two flags with "strict": true, and add the two stricter
+  //      flags that `tsc --init` writes: "noUncheckedIndexedAccess" and
+  //      "exactOptionalPropertyTypes".
+  //
+  // The other three lines of the report must not change. No `any`, no
+  // `// @ts-ignore` and no `// @ts-expect-error`: this folder is small
+  // enough to finish. The check uses the strict settings whatever this file
+  // says, so loosening it will not help.
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "nodenext",
+    "types": ["node"],
+    "strict": false,
+    "allowJs": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true
+  }
+}

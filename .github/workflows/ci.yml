@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  course:
+    name: Exercises and solutions (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest release line the course supports, and the one the setup
+        # page recommends. The book's output was produced on Node 22.
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: The checks themselves type-check
+        run: npm run typecheck
+
+      - name: Exercises fail unsolved and pass with the reference solutions
+        run: npm run verify

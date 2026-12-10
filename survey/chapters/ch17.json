@@ -1,0 +1,70 @@
+{
+  "n": 17,
+  "part": 3,
+  "title": "Map templates",
+  "page": "part3/ch17-map-templates",
+  "learn": "Generic functions, types and classes, inference from arguments, constraints, defaults, what generics are not, and when not to use them",
+  "review": "A generic loader whose as T promises a type that nothing checked",
+  "exercises": [
+    {
+      "id": "17.1",
+      "title": "Index by id",
+      "dir": "exercises/ch17/e01-index-by-id",
+      "edit": ["lookup.ts", "main.ts"],
+      "check": "checks/ch17/e01-index-by-id.test.ts",
+      "hints": [
+        "A type parameter goes in angle brackets after the function's name: function indexById<T>(items: T[]). Use T wherever the function said any.",
+        "With a bare T, tsc rejects item.id, because T could be anything. A constraint says what T must have: <T extends { id: string }>.",
+        "function indexById<T extends { id: string }>(items: T[]): Map<string, T>, with new Map<string, T>() inside. Then tsc reports elevaton in main.ts: it should be elevation."
+      ]
+    },
+    {
+      "id": "17.2",
+      "title": "A registry of anything",
+      "dir": "exercises/ch17/e02-registry",
+      "edit": ["registry.ts"],
+      "check": "checks/ch17/e02-registry.test.ts",
+      "hints": [
+        "A class takes its type parameters after its name: class Registry<T extends { id: string }>. Inside the class, T is a type like any other, and every Landmark in the old class becomes T.",
+        "The field becomes #items = new Map<string, T>(). In add, check this.#items.has(item.id) before you set, and throw new Error with the id in its message.",
+        "A getter is written get size(): number { return this.#items.size }. With that, add(item: T): this, get(id: string): T | undefined and all(): T[], the import of Landmark can go."
+      ]
+    },
+    {
+      "id": "17.3",
+      "title": "Pluck and group",
+      "dir": "exercises/ch17/e03-pluck-and-group",
+      "edit": ["columns.ts"],
+      "check": "checks/ch17/e03-pluck-and-group.test.ts",
+      "hints": [
+        "Two type parameters: T for the record, and K for the key. K must be one of T's keys, which is the constraint K extends keyof T.",
+        "The type of the property K of a T is written T[K]. So pluck<T, K extends keyof T>(items: T[], key: K) returns T[K][], and groupBy returns Map<T[K], T[]>.",
+        "In groupBy: const groups = new Map<T[K], T[]>(). For each item, look up groups.get(item[key]). If there is a group, push the item onto it. If not, groups.set(item[key], [item])."
+      ]
+    },
+    {
+      "id": "17.4",
+      "title": "A survey of anything",
+      "dir": "exercises/ch17/e04-survey-of-anything",
+      "edit": ["survey.ts"],
+      "check": "checks/ch17/e04-survey-of-anything.test.ts",
+      "hints": [
+        "An interface takes type parameters like a function does, and a parameter can have a default: interface Survey<T = Landmark> { …; items: T[] }.",
+        "Summary is declared the same way: interface Summary<T> { region: string; count: number; highest: T | undefined }. summarise needs a constraint rather than a fixed type: function summarise<T extends { elevation: number }>(survey: Survey<T>): Summary<T>. Inside it, highest is a T | undefined.",
+        "mapSurvey has two type parameters, and the second is inferred from the callback: function mapSurvey<T, U>(survey: Survey<T>, change: (item: T) => U): Survey<U>. Return { region: survey.region, party: survey.party, items: survey.items.map(change) }."
+      ]
+    },
+    {
+      "id": "17.5",
+      "title": "Seal: the generic loader",
+      "dir": "exercises/ch17/e05-seal-generic-loader",
+      "edit": ["loader.ts"],
+      "check": "checks/ch17/e05-seal-generic-loader.test.ts",
+      "hints": [
+        "T appears in load's return type and nowhere in its parameters, so nothing the caller passes in can decide it. Whatever the caller writes between the angle brackets is believed.",
+        "Give T somewhere to come from: a second parameter, check: (value: unknown) => T. JSON.parse's result goes into the check, and the check's result comes out of load.",
+        "function load<T>(json: string, check: (value: unknown) => T): T { return check(JSON.parse(json)) }. In totalElevation: const landmarks = load(json, toLandmarks), with toLandmarks imported from './inspect.ts'. The import of Landmark is no longer needed."
+      ]
+    }
+  ]
+}

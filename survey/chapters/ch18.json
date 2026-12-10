@@ -1,0 +1,58 @@
+{
+  "n": 18,
+  "part": 3,
+  "title": "Redrawing the map",
+  "page": "part3/ch18-redrawing-the-map",
+  "learn": "keyof, typeof and indexed access types, mapped types and their modifiers, filtering keys with as, and the built-in utility types",
+  "review": "An Omit with a misspelt key, which removes nothing and reports nothing",
+  "exercises": [
+    {
+      "id": "18.1",
+      "title": "One source of truth",
+      "dir": "exercises/ch18/e01-one-source",
+      "edit": ["derived.ts"],
+      "check": "checks/ch18/e01-one-source.test.ts",
+      "hints": [
+        "Each of the three is one or two utility types applied to Landmark: Partial, Pick and Readonly are enough. Nothing in derived.ts should list Landmark's properties again, except the names you Pick.",
+        "type LandmarkSummary = Pick<Landmark, 'id' | 'name' | 'kind'> and type PublishedLandmark = Readonly<Landmark>. A draft is two types joined with &: everything optional, and name required.",
+        "type LandmarkDraft = Partial<Landmark> & Pick<Landmark, 'name'>. summarise returns { id: landmark.id, name: landmark.name, kind: landmark.kind }, and publish returns Object.freeze({ ...landmark })."
+      ]
+    },
+    {
+      "id": "18.2",
+      "title": "Mutable and Optional",
+      "dir": "exercises/ch18/e02-mutable-and-optional",
+      "edit": ["records.ts"],
+      "check": "checks/ch18/e02-mutable-and-optional.test.ts",
+      "hints": [
+        "Mutable is a mapped type over keyof T with a minus sign in front of readonly. Optional needs K to be constrained to keyof T, and can be built from utility types you already have.",
+        "type Mutable<T> = { -readonly [K in keyof T]: T[K] }. For Optional, split T in two: the keys that stay as they are, Omit<T, K>, and the keys to loosen, Partial<Pick<T, K>>. Join the halves with &.",
+        "type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>. thaw returns { ...record }, and register returns { ...entry, id: entry.id ?? slug(entry.name) }."
+      ]
+    },
+    {
+      "id": "18.3",
+      "title": "What changed",
+      "dir": "exercises/ch18/e03-what-changed",
+      "edit": ["changes.ts"],
+      "check": "checks/ch18/e03-what-changed.test.ts",
+      "hints": [
+        "Changes<T> is a mapped type: for each K in keyof T, an optional property whose type is an object with before and after, both of type T[K].",
+        "type Changes<T> = { [K in keyof T]?: { before: T[K]; after: T[K] } }. Then diff takes a type parameter: function diff<T extends object>(before: T, after: T): Changes<T>.",
+        "In diff: const changes: Changes<T> = {}. Then for (const key of keysOf(before)), if before[key] !== after[key], set changes[key] = { before: before[key], after: after[key] }. Return changes. The import of Landmark is no longer needed."
+      ]
+    },
+    {
+      "id": "18.4",
+      "title": "Seal: the misspelt Omit",
+      "dir": "exercises/ch18/e04-seal-misspelt-omit",
+      "edit": ["corrections.ts"],
+      "check": "checks/ch18/e04-seal-misspelt-omit.test.ts",
+      "hints": [
+        "Read the keys given to Omit one letter at a time, next to Landmark's. Omit accepts any text as a key, so it has no way to tell you that one of them matches nothing.",
+        "A type parameter can be constrained to the keys of another: K extends keyof T. Wrap Omit in a type of your own that has that constraint.",
+        "export type StrictOmit<T, K extends keyof T> = Omit<T, K>. Then Correction = Partial<StrictOmit<Landmark, 'id' | 'elevaton'>> is an error that suggests 'elevation': correct the spelling."
+      ]
+    }
+  ]
+}

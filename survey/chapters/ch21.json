@@ -1,0 +1,72 @@
+{
+  "n": 21,
+  "part": 3,
+  "title": "Borrowed maps",
+  "page": "part3/ch21-borrowed-maps",
+  "learn": "Declaration files, where a package's types come from, declare, ambient and wildcard modules, module augmentation, declare global and skipLibCheck",
+  "review": "A hand-written declaration that promises a default export the library does not have",
+  "exercises": [
+    {
+      "id": "21.1",
+      "title": "A declaration for the old survey",
+      "dir": "exercises/ch21/e01-old-survey",
+      "edit": ["old-survey.d.ts", "old-survey.js"],
+      "check": "checks/ch21/e01-old-survey.test.ts",
+      "hints": [
+        "A declaration file for a module looks like the module with the bodies and values taken out: export const name: type, and export function name(parameters): type, ending where the body would begin.",
+        "heightOf looks the id up in an object, so an id that is not there gives undefined: its return type is number | undefined. An optional parameter is written options?: { … }, and an optional property unit?: 'm' | 'ft'.",
+        "export const datum: string, then export function heightOf(id: string): number | undefined, then export function describe(landmark: { name: string; elevation: number }, options?: { unit?: 'm' | 'ft' }): string."
+      ]
+    },
+    {
+      "id": "21.2",
+      "title": "An untyped package",
+      "dir": "exercises/ch21/e02-untyped-package",
+      "edit": ["types/chainage.d.ts", "vendor/chainage/index.js"],
+      "check": "checks/ch21/e02-untyped-package.test.ts",
+      "run": "src/main.ts",
+      "hints": [
+        "declare module '#chainage' with nothing after it makes every import any. Give it a body in braces, and inside the braces write exports as you would in a declaration file for a module.",
+        "Inside the braces: export interface Measurement { … }, export const CHAIN: number, and one export function for each function the package sets on exports. No bodies.",
+        "export function toMetres(chains: number): number and export function parse(text: string): Measurement | null. The null matters: the JavaScript returns it when the text does not match."
+      ]
+    },
+    {
+      "id": "21.3",
+      "title": "The symbols plugin",
+      "dir": "exercises/ch21/e03-plugin-symbols",
+      "edit": ["symbols.ts"],
+      "check": "checks/ch21/e03-plugin-symbols.test.ts",
+      "hints": [
+        "Two interfaces with the same name in the same scope merge into one. declare module './atlas.ts' { … } opens the scope of that module from another file.",
+        "The block goes at the top level of symbols.ts, after the import. Inside it, declare interface Landmark again with only the new property: the compiler adds it to the one in atlas.ts.",
+        "declare module './atlas.ts' { interface Landmark { symbol?: string } }"
+      ]
+    },
+    {
+      "id": "21.4",
+      "title": "A global constant",
+      "dir": "exercises/ch21/e04-global-edition",
+      "edit": ["globals.d.ts"],
+      "check": "checks/ch21/e04-global-edition.test.ts",
+      "hints": [
+        "A file with a top-level import or export is a module, and what a module declares belongs to that module. Before the import was added, this file was a script, and its declarations were global.",
+        "Inside a module, declare global { … } is a block whose declarations go into the global scope. Inside the block the word declare is not repeated.",
+        "Keep the import, and replace the last line with: declare global { const ATLAS_EDITION: Edition }"
+      ]
+    },
+    {
+      "id": "21.5",
+      "title": "Seal: the default export",
+      "dir": "exercises/ch21/e05-seal-default-export",
+      "edit": ["types/soundings.d.ts", "src/chart.ts", "vendor/soundings/index.js"],
+      "check": "checks/ch21/e05-seal-default-export.test.ts",
+      "run": "src/chart.ts",
+      "hints": [
+        "Run it: npm run field 21.5. The error says toMetres is not a function. Print it, with console.log(toMetres) in src/chart.ts, to see what the import really brought in.",
+        "The library sets exports.toMetres and exports.toFathoms. Importing a CommonJS module's default gives you the whole exports object, and no property of that object is called default.",
+        "In types/soundings.d.ts, remove the word default: export function toMetres(fathoms: number): number. tsc then rejects the call in src/chart.ts, where the import becomes import { toMetres } from '#soundings'."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  // 23.1 The unchecked index
+  //
+  // src/summary.ts compiles under "strict", and three of its four functions
+  // can hand back undefined where their types promise a value. The fourth
+  // can throw.
+  //
+  //   1. Switch on "noUncheckedIndexedAccess" here.
+  //   2. Run tsc and read what it finds:
+  //        npx tsc -p exercises/ch23/e01-unchecked-index
+  //   3. Fix each function in src/summary.ts so that it does what its
+  //      comment says for an empty list, an unknown id and an empty word.
+  //
+  // Do not silence the errors with `!` or an `as` cast. Each one is asking a
+  // real question: what should happen when there is nothing at that index?
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "nodenext",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true
+  }
+}

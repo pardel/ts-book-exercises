@@ -1,0 +1,58 @@
+{
+  "n": 27,
+  "part": 4,
+  "title": "The atlas room",
+  "page": "part4/ch27-atlas-room",
+  "learn": "The DOM's types and the lib option, querySelector and what it can promise, typed events, building elements safely, and a map viewer run with Vite and tested with jsdom",
+  "review": "A query result cast to an element type that the page does not have",
+  "exercises": [
+    {
+      "id": "27.1",
+      "title": "Kilometres to pixels",
+      "dir": "exercises/ch27/e01-kilometres-to-pixels",
+      "edit": ["src/scale.ts"],
+      "check": "checks/ch27/e01-kilometres-to-pixels.test.ts",
+      "hints": [
+        "boundsOf needs the smallest and largest east and north among the points, and an early return for an empty list. toPixels needs three numbers before it can place anything: the scale, and how far the map is from the left and from the top of the picture.",
+        "The scale is the smaller of size.width divided by the bounds' width in kilometres and size.height divided by their height. The spare room on each side is half of what the map leaves unused: (size.width - kmWide * scale) / 2, and the same for the height.",
+        "x is left + (point.east - bounds.west) * scale. y is top + (bounds.north - point.north) * scale: measured down from the northern edge, because pixel y grows downwards. In boundsOf, Math.min(...points.map((point) => point.east)) - margin gives the west side, and the other three follow."
+      ]
+    },
+    {
+      "id": "27.2",
+      "title": "The landmark list",
+      "dir": "exercises/ch27/e02-landmark-list",
+      "edit": ["src/list.ts"],
+      "check": "checks/ch27/e02-landmark-list.test.ts",
+      "hints": [
+        "document.createElement('ul') gives an HTMLUListElement, and createElement('li') an HTMLLIElement. Build the whole list before it goes into the container, and put it there with one call that replaces what the container held.",
+        "For each landmark: an li, with item.dataset.id set to the id; a strong whose textContent is the name; then item.append(strong, text), where the text is a template literal. append takes strings as well as elements, and a string given to append is text, never HTML.",
+        "container.replaceChildren(list) swaps everything in the container for the list. For an empty array, build a p instead, with className 'empty' and textContent 'No landmarks to show.', give that to replaceChildren, and return."
+      ]
+    },
+    {
+      "id": "27.3",
+      "title": "A typed filter",
+      "dir": "exercises/ch27/e03-typed-filter",
+      "edit": ["src/filter.ts"],
+      "check": "checks/ch27/e03-typed-filter.test.ts",
+      "hints": [
+        "Start with the signatures: isFilter(value: string): value is Filter, and wireFilter(select: HTMLSelectElement, onChange: (filter: Filter) => void): void. tsc then tells you what the bodies still owe.",
+        "isFilter is true for 'all' and for any member of KINDS. KINDS.includes(value) is rejected, because value is a string and includes wants a Kind; KINDS.some((kind) => kind === value) asks the same question and compiles.",
+        "In wireFilter: select.addEventListener('change', () => { const value = select.value; if (isFilter(value)) onChange(value) }). The listener uses the select parameter, which is the event's currentTarget with its real type. Inside the if, value has the type Filter, so no cast is needed."
+      ]
+    },
+    {
+      "id": "27.4",
+      "title": "Seal: the canvas that was not there",
+      "dir": "exercises/ch27/e04-seal-cast-canvas",
+      "edit": ["src/relief.ts"],
+      "check": "checks/ch27/e04-seal-cast-canvas.test.ts",
+      "hints": [
+        "querySelector('#map') has the type Element | null, and that is the truth: tsc cannot read the page. The cast replaces the truth with a hope. What can find out, while the code runs, whether the element is a canvas?",
+        "canvas instanceof HTMLCanvasElement is checked at run time, and it narrows: inside the test, tsc knows the type without being told. It is false for null as well, so one test covers the missing element and the wrong element.",
+        "const canvas = document.querySelector('#map'), then: if (!(canvas instanceof HTMLCanvasElement)) throw new Error(`The relief layer needs #map to be a <canvas>, and it is ${canvas ? `a <${canvas.localName}>` : 'missing'}.`). After the if, canvas is an HTMLCanvasElement and the rest of the function is unchanged."
+      ]
+    }
+  ]
+}

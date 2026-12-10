@@ -1,0 +1,14 @@
+{
+  // The Archive office compiles this project with tsc and keeps its headings
+  // in an enum, so erasableSyntaxOnly is not set here.
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "nodenext",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true
+  }
+}

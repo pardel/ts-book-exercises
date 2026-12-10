@@ -1,0 +1,72 @@
+{
+  "n": 7,
+  "part": 1,
+  "title": "Dispatches",
+  "page": "part1/ch07-dispatches",
+  "learn": "ES modules and CommonJS, named and default exports, how Node tells them apart, import.meta, JSON imports, package.json, dependencies and scripts",
+  "review": "A JSON import that works in a bundler and stops Node",
+  "exercises": [
+    {
+      "id": "7.1",
+      "title": "Split the field notes",
+      "dir": "exercises/ch07/e01-split-the-notes",
+      "edit": ["main.js"],
+      "check": "checks/ch07/e01-split-the-notes.test.ts",
+      "hints": [
+        "Make the lib folder and move the code a piece at a time. lib/geo.js gets the constant and the two measuring functions, each with export in front. It needs no imports.",
+        "lib/format.js gets describe and leg, with export in front, and one import at the top for what they use: import { distance, toFeet } from './geo.js'. In Node the path needs its ./ and its .js.",
+        "lib/index.js is two lines: export * from './geo.js' and export * from './format.js'. What is left of main.js is import { describe, leg } from './lib/index.js', the two landmarks and the three console.log lines."
+      ]
+    },
+    {
+      "id": "7.2",
+      "title": "Data beside the module",
+      "dir": "exercises/ch07/e02-data-beside-the-module",
+      "edit": ["archive.js"],
+      "check": "checks/ch07/e02-data-beside-the-module.test.ts",
+      "hints": [
+        "readFileSync('data/…') starts at the folder the command was run in. import.meta.dirname is the folder this module is in, as an absolute path, wherever the command was run.",
+        "import { join } from 'node:path', then const path = join(import.meta.dirname, 'data', `survey-${year}.json`). Give that path to readFileSync.",
+        "For a year with no file: import existsSync from node:fs as well, and before reading, if (!existsSync(path)) return []."
+      ]
+    },
+    {
+      "id": "7.3",
+      "title": "The old instruments",
+      "dir": "exercises/ch07/e03-old-instruments",
+      "edit": ["convert.js", "instruments.cjs"],
+      "check": "checks/ch07/e03-old-instruments.test.ts",
+      "hints": [
+        "The error message has the fix in it. A CommonJS module always has a default export: the whole of its module.exports. Named imports work only when Node can read the names from the file without running it.",
+        "import instruments from './instruments.cjs', and then const { chainsToMetres, rodsToMetres, linksToMetres } = instruments.",
+        "In routeMetres, start a total at 0 and loop over the legs, adding chainsToMetres(leg.chains ?? 0), rodsToMetres(leg.rods ?? 0) and linksToMetres(leg.links ?? 0). Round once at the end: Math.round(total * 10) / 10."
+      ]
+    },
+    {
+      "id": "7.4",
+      "title": "The party's package",
+      "dir": "exercises/ch07/e04-party-package",
+      "edit": ["package.json", "src/main.js"],
+      "brief": "src/main.js",
+      "check": "checks/ch07/e04-party-package.test.ts",
+      "run": "src/main.js",
+      "hints": [
+        "Run npm start in the exercise's folder and read the first error: Node cannot find main.js, because the start script names a file that is not where it says. Fix the path and run it again for the second error.",
+        "The second error is Node reading an ES module as CommonJS, because package.json says \"type\": \"commonjs\". The files use import and export: \"type\": \"module\".",
+        "\"scripts\": { \"start\": \"node src/main.js\" }. Then \"dependencies\": { \"@guild/tide-tables\": \"^2.3.1\" } and a new \"devDependencies\": { \"vitest\": \"^5.1.2\" }. Mind the commas: JSON allows none after the last item."
+      ]
+    },
+    {
+      "id": "7.5",
+      "title": "Seal: the gazetteer",
+      "dir": "exercises/ch07/e05-seal-json-import",
+      "edit": ["gazetteer.js"],
+      "check": "checks/ch07/e05-seal-json-import.test.ts",
+      "hints": [
+        "Nothing in gazetteer.js ran: Node stopped while loading the modules. Which line asks Node to load something that is not JavaScript?",
+        "A bundler turns a .json file into JavaScript while it builds. Node follows the standard, which wants the import to say what kind of file it expects.",
+        "Add an import attribute to the import: import landmarks from './landmarks.json' with { type: 'json' }"
+      ]
+    }
+  ]
+}

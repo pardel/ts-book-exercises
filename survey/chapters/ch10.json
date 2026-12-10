@@ -1,0 +1,60 @@
+{
+  "n": 10,
+  "part": 2,
+  "title": "The surveyor's instruments",
+  "page": "part2/ch10-instruments",
+  "learn": "What TypeScript is and is not, tsc and tsconfig.json, running TypeScript in Node, inference and annotations, checkJs and JSDoc",
+  "review": "A check script that runs the code and never checks a type",
+  "exercises": [
+    {
+      "id": "10.1",
+      "title": "Check the sketches",
+      "dir": "exercises/ch10/e01-check-the-sketches",
+      "edit": ["tsconfig.json", "notes.js"],
+      "check": "checks/ch10/e01-check-the-sketches.test.ts",
+      "hints": [
+        "Two compiler options: one lets tsc read .js files, and the other makes it report errors in them. Both go in compilerOptions.",
+        "\"allowJs\": true and \"checkJs\": true. Then npx tsc -p exercises/ch10/e01-check-the-sketches lists two errors in notes.js.",
+        "One landmark's elevation is the text '2451' rather than the number 2451, which turns totalHeight's sum into text. And describe misspells elevation, so it prints undefined."
+      ]
+    },
+    {
+      "id": "10.2",
+      "title": "Annotate in comments",
+      "dir": "exercises/ch10/e02-annotate-in-comments",
+      "edit": ["routes.js"],
+      "check": "checks/ch10/e02-annotate-in-comments.test.ts",
+      "hints": [
+        "A JSDoc comment starts with /** and sits right above what it describes. @param {type} name gives a parameter's type, and @returns {type} the return type.",
+        "@typedef {object} Route declares a type, and one @property {type} name line per property describes it. An array of numbers is {number[]}.",
+        "Above ascent: @param {number[]} legs and @returns {number}. Above summary: @param {Route} route and @returns {string}. The @typedef with @property {string} from, @property {string} to and @property {number[]} legs can go at the top of the file."
+      ]
+    },
+    {
+      "id": "10.3",
+      "title": "The first TypeScript file",
+      "dir": "exercises/ch10/e03-first-ts-file",
+      "edit": ["src/geo.ts"],
+      "check": "checks/ch10/e03-first-ts-file.test.ts",
+      "run": "src/main.ts",
+      "hints": [
+        "An annotation goes after a name, with a colon: (metres: number). A return type goes after the parameter list: function feet(metres: number): number.",
+        "export type GridPoint = { east: number; north: number } names the shape of a point once. Then (a: GridPoint, b: GridPoint).",
+        "distance(a: GridPoint, b: GridPoint): number, feet(metres: number): number and gridRef(point: GridPoint): string. The bodies do not change."
+      ]
+    },
+    {
+      "id": "10.4",
+      "title": "Seal: the check script",
+      "dir": "exercises/ch10/e04-seal-check-script",
+      "edit": ["package.json"],
+      "brief": "src/main.ts",
+      "check": "checks/ch10/e04-seal-check-script.test.ts",
+      "hints": [
+        "Run npm run check in the exercise folder with a type error in main.ts. Does it notice?",
+        "node runs TypeScript by erasing the types. It never looks at them, so it cannot fail because of them.",
+        "The check script should run the type checker without writing any files: \"check\": \"tsc --noEmit\"."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "n": 16,
+  "part": 2,
+  "title": "Boxing the compass",
+  "page": "part2/ch16-boxing-the-compass",
+  "learn": "enum and const enum, unions of literals, as const objects with a derived union, satisfies, and how to choose between them",
+  "review": "A new enum member that renumbers every stored heading",
+  "exercises": [
+    {
+      "id": "16.1",
+      "title": "One list, written once",
+      "dir": "exercises/ch16/e01-one-list-written-once",
+      "edit": ["directions.ts", "compass.ts"],
+      "check": "checks/ch16/e01-one-list-written-once.test.ts",
+      "hints": [
+        "In compass.ts, put as const after the closing brace of the object. Its values then have the types 'north', 'east', 'south' and 'west', and the object is readonly.",
+        "export type Direction = (typeof Compass)[keyof typeof Compass] is the union of the object's values. Object.values(Compass) is the same values in a list, at run time: export const directions: Direction[] = Object.values(Compass).",
+        "For opposite, declare const opposites: Record<Direction, Direction> = { north: 'south', east: 'west', south: 'north', west: 'east' } and return opposites[direction]. A Record must have an entry for every Direction, so a fifth direction makes this table an error until it is added."
+      ]
+    },
+    {
+      "id": "16.2",
+      "title": "Map symbols",
+      "dir": "exercises/ch16/e02-map-symbols",
+      "edit": ["symbols.ts"],
+      "check": "checks/ch16/e02-map-symbols.test.ts",
+      "hints": [
+        "Remove : Record<string, string> from the declaration, and write satisfies Record<Kind, string> after the object's closing brace. Run tsc: it names the misspelt kind first, and the missing one once that is fixed.",
+        "To keep the literal types, put as const before satisfies: } as const satisfies Record<Kind, string>. Then symbols.peak is the type '▲'.",
+        "export type MapSymbol = (typeof symbols)[Kind] is the union of the table's values, and symbolFor(kind: Kind): MapSymbol can return symbols[kind] as it does now. The table needs river: '≈', and forest spelt with one r."
+      ]
+    },
+    {
+      "id": "16.3",
+      "title": "Boxing the compass",
+      "dir": "exercises/ch16/e03-boxing-the-compass",
+      "edit": ["compass.ts"],
+      "check": "checks/ch16/e03-boxing-the-compass.test.ts",
+      "hints": [
+        "The enum is used for two things: a list of names in order, and the position of each name in that list. An array has both. export const points = ['N', 'NNE', …, 'NNW'] as const.",
+        "export type CompassPoint = (typeof points)[number] is the union of the sixteen names. pointFor can index the array where it indexed the enum: points[Math.round(bearing / 22.5) % 16], which is a CompassPoint.",
+        "bearingOf(point: CompassPoint): number needs the position of the name, which the enum gave for free: points.indexOf(point) * 22.5."
+      ]
+    },
+    {
+      "id": "16.4",
+      "title": "Seal: the renumbered enum",
+      "dir": "exercises/ch16/e04-seal-renumbered-enum",
+      "edit": ["sightings.ts"],
+      "check": "checks/ch16/e04-seal-renumbered-enum.test.ts",
+      "hints": [
+        "A numeric enum numbers its members from 0, in the order they are written. What number did North have before Unknown was added above it, and what number does it have now?",
+        "The archive's files hold the numbers, not the names. A member's number must never change once data has been stored with it, so a new member has to take a number that was never used.",
+        "Give every member its number explicitly: North = 0, East = 1, South = 2, West = 3, Unknown = 4. Then the order of the lines no longer decides anything. (Moving Unknown to the end also passes, until the next person tidies the list.)"
+      ]
+    }
+  ]
+}

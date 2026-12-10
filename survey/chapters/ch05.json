@@ -1,0 +1,70 @@
+{
+  "n": 5,
+  "part": 1,
+  "title": "Charting decisions",
+  "page": "part1/ch05-charting-decisions",
+  "learn": "Truthiness, == and ===, how operators convert, ?? and ||, ?., switch, and which loop goes with which collection",
+  "review": "A depth of zero that becomes ten",
+  "exercises": [
+    {
+      "id": "5.1",
+      "title": "Survey settings",
+      "dir": "exercises/ch05/e01-survey-settings",
+      "edit": ["settings.js"],
+      "check": "checks/ch05/e01-survey-settings.test.ts",
+      "hints": [
+        "a ?? b gives a unless a is null or undefined. a || b gives b for every falsy a, and that includes 0, false and ''.",
+        "options may be missing altogether, and so may options.origin. options?.decimals is undefined when options is undefined, where options.decimals would throw. options?.origin?.east reads through both.",
+        "Return a new object with one line for each setting: decimals: options?.decimals ?? 1, surface: options?.surface ?? 312, and so on, and origin: { east: options?.origin?.east ?? 12, north: options?.origin?.north ?? 48.5 }."
+      ]
+    },
+    {
+      "id": "5.2",
+      "title": "Elevation bands",
+      "dir": "exercises/ch05/e02-elevation-bands",
+      "edit": ["legend.js"],
+      "check": "checks/ch05/e02-elevation-bands.test.ts",
+      "hints": [
+        "In band, deal with the missing elevation first, with an explicit test: elevation === undefined || elevation === null. A test such as !elevation is also true for 0.",
+        "After that, a chain of ifs that return, from the lowest band up, needs only one comparison each: if (elevation < 0) return 'below sea level', then if (elevation < 200) return 'lowland', and so on. Whatever is left is 'alpine'.",
+        "In symbol, switch (kind) with one case for each kind, each returning its symbol. Cases can share a result: case 'lake': case 'river': case 'coast': return '~'. The default returns '?'. mapLabel is a template literal: `${symbol(landmark.kind)} ${landmark.name} (${band(landmark.elevation)})`."
+      ]
+    },
+    {
+      "id": "5.3",
+      "title": "The 1887 soundings",
+      "dir": "exercises/ch05/e03-old-soundings",
+      "edit": ["soundings.js"],
+      "check": "checks/ch05/e03-old-soundings.test.ts",
+      "hints": [
+        "Number() converts too much to be used on its own: Number('') and Number(null) are 0, and Number(true) is 1. Decide what the value is with typeof before you convert it.",
+        "Three cases. A number: return it, unless Number.isNaN says it is NaN. A string: trim() it, return null if what is left === '', otherwise convert it with Number and return null if the result is NaN. Anything else: null.",
+        "measured: start with an empty array and loop with for (const record of records). Work out const depth = toDepth(record.depth), continue when depth === null, and otherwise push { station: record.station, depth }."
+      ]
+    },
+    {
+      "id": "5.4",
+      "title": "The soundings book",
+      "dir": "exercises/ch05/e04-soundings-book",
+      "edit": ["book.js"],
+      "check": "checks/ch05/e04-soundings-book.test.ts",
+      "hints": [
+        "for (const [id, water] of Object.entries(book)) gives you each key and its value. Inside it, for (const sounding of water.soundings) walks that water's soundings.",
+        "Inside the inner loop, skip a sounding that was not measured with if (sounding.depth === null) continue. Count the others, and remember the deepest one so far in a variable that starts as undefined.",
+        "if (deepest === undefined || sounding.depth > deepest.depth) deepest = sounding. After the inner loop, deepest === undefined means not sounded; otherwise the line is `${id}: ${water.name}, ${count} ${count === 1 ? 'sounding' : 'soundings'}, deepest ${deepest.depth} m at ${deepest.station}`."
+      ]
+    },
+    {
+      "id": "5.5",
+      "title": "Seal: the channel depths",
+      "dir": "exercises/ch05/e05-seal-channel-depths",
+      "edit": ["chart.js"],
+      "check": "checks/ch05/e05-seal-channel-depths.test.ts",
+      "hints": [
+        "Run npm run field 5.5 and compare station G4 with the readings in main.js. Which line of chart.js decides the depth that is printed?",
+        "reading.depth || 10 gives 10 whenever reading.depth is falsy. undefined is falsy, and so is 0.",
+        "Use the operator that replaces only null and undefined: const depth = reading.depth ?? 10."
+      ]
+    }
+  ]
+}

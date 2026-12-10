@@ -1,0 +1,8 @@
+{
+  "name": "northern-sounds-charts",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#soundings": "./vendor/soundings/index.js"
+  }
+}

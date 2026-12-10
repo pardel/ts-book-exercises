@@ -1,0 +1,22 @@
+{
+  // 10.1 Check the sketches
+  //
+  // notes.js is plain JavaScript with JSDoc comments, and it has two bugs.
+  // Switch on the instruments:
+  //
+  //   1. Tell tsc to read JavaScript files, and to check them, here.
+  //   2. Run tsc on this folder and read what it finds:
+  //        npx tsc -p exercises/ch10/e01-check-the-sketches
+  //   3. Fix the two bugs in notes.js. Do not change the JSDoc comments:
+  //      they say what the code is meant to do.
+  //
+  // npm run check 10.1 runs tsc for you, and then runs the code.
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "nodenext",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "soundings",
+  "version": "0.9.1",
+  "description": "Depths in fathoms and metres. The Pilots' Guild of Greywater.",
+  "main": "index.js",
+  "license": "ISC"
+}

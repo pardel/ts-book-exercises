@@ -1,0 +1,8 @@
+{
+  "name": "archive-distances",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#chainage": "./vendor/chainage/index.js"
+  }
+}

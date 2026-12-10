@@ -1,0 +1,58 @@
+{
+  "n": 15,
+  "part": 2,
+  "title": "Guild classes",
+  "page": "part2/ch15-guild-classes",
+  "learn": "Classes in TypeScript: typed fields, readonly, private and #private, getters and setters, implements, abstract classes, override, classes as structural types, and syntax that cannot be erased",
+  "review": "A private field that is not private at run time",
+  "exercises": [
+    {
+      "id": "15.1",
+      "title": "The instrument room",
+      "dir": "exercises/ch15/e01-the-instrument-room",
+      "edit": ["instruments.ts"],
+      "check": "checks/ch15/e01-the-instrument-room.test.ts",
+      "hints": [
+        "Fields are declared in the class body, above the constructor: readonly serial: string, and protected readings: number[] = []. A field with an initialiser does not need a line in the constructor.",
+        "export abstract class Instrument. Inside it, abstract members have a type and no body: abstract readonly unit: string and abstract read(): number. The read() that throws can go: no instance of Instrument can exist to call it.",
+        "In Theodolite: readonly unit = 'degrees', bearing: number, and constructor(serial: string, bearing: number). Barometer is the same with pressure, and its summary becomes override summary(): string. Giving read and unit a body in a subclass needs no override, because the base class had none to replace."
+      ]
+    },
+    {
+      "id": "15.2",
+      "title": "Surveyable",
+      "dir": "exercises/ch15/e02-surveyable",
+      "edit": ["places.ts"],
+      "check": "checks/ch15/e02-surveyable.test.ts",
+      "hints": [
+        "import type { GridPoint, Surveyable } from './survey.ts', then export class Peak implements Surveyable, and the same for Lake. Run tsc again: it now reports the classes too, in places.ts, at the member that does not fit.",
+        "Peak's position should return { east: this.east, north: this.north }. A getter is a method with get in front and no parameters, read without brackets: get label(): string { … }.",
+        "In Peak, rename describe to a getter: get label(): string { return `${this.name} (${this.elevation} m)` }. In Lake, put get in front of label and keep its body. A getter with no setter is a readonly property, which is what the interface asks for."
+      ]
+    },
+    {
+      "id": "15.3",
+      "title": "Erasable syntax",
+      "dir": "exercises/ch15/e03-erasable-syntax",
+      "edit": ["party.ts", "tsconfig.json"],
+      "check": "checks/ch15/e03-erasable-syntax.test.ts",
+      "hints": [
+        "The option is \"erasableSyntaxOnly\": true, in compilerOptions. With it on, tsc reports the three constructor parameters that have a modifier in front of them.",
+        "A parameter property does two jobs: it declares a field, and it assigns the argument to it. Write both out: readonly name: string in the class body, a plain parameter name: string, and this.name = name in the constructor.",
+        "Fields: readonly name: string, base: string, and private readonly founded: number (or #founded: number, with this.#founded wherever it is used). The constructor becomes constructor(name: string, base: string, founded: number) with three assignments in its body."
+      ]
+    },
+    {
+      "id": "15.4",
+      "title": "Seal: the private token",
+      "dir": "exercises/ch15/e04-seal-private-token",
+      "edit": ["client.ts"],
+      "check": "checks/ch15/e04-seal-private-token.test.ts",
+      "hints": [
+        "Run npm run field 15.4. JSON.stringify and console.log both print the token, and neither is TypeScript: they run after the types have been erased.",
+        "private is a note to tsc. Once it is erased, token is an ordinary property, and anything that lists properties finds it. JavaScript has its own private fields, whose names start with #.",
+        "Declare the field as #token: string, and use this.#token in the constructor and in headers(). Nothing outside the class can name a #private field, and JSON.stringify, Object.keys and console.log do not see it."
+      ]
+    }
+  ]
+}

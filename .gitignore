@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.local
+.DS_Store
+.vitest/
+
+# The survey board's working files, and the copies npm run verify works on
+.survey/
+.verify/
+
+# Left by tsc -b in the project references exercise
+*.tsbuildinfo
